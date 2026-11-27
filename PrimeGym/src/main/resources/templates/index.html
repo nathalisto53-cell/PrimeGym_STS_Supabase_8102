@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#090a0b"/>
+  <title>PrimeGym · Entrenamiento y Gestión de Alto Rendimiento</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}" href="/img/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/primegym.css}" href="/css/primegym.css"/>
+</head>
+<body class="landing-page">
+
+  <!-- Barra de navegacion publica -->
+  <header class="landing-nav">
+    <div class="landing-container landing-nav-inner">
+      <a th:href="@{/}" href="/" class="brand landing-brand">
+        <img th:src="@{/img/primegym-mark.svg}" src="/img/primegym-mark.svg" class="brand-logo" alt="Emblema PrimeGym"/>
+        <span class="brand-type">
+          <strong>PRIME<span>GYM</span></strong>
+          <small>FITNESS MANAGEMENT</small>
+        </span>
+      </a>
+
+      <nav class="landing-links" aria-label="Navegación principal">
+        <a href="#servicios">Servicios</a>
+        <a href="#entrenamiento">Entrenamiento</a>
+        <a href="#planes">Planes</a>
+        <a href="#roles">Plataforma</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <a sec:authorize="isAnonymous()" th:href="@{/login}" href="/login" class="btn-gold">
+          Iniciar sesión <span>↗</span>
+        </a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" href="/dashboard" class="btn-gold">
+          Ir al panel <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero principal con fotografia de fondo y degradado oscuro -->
+    <section class="landing-hero landing-hero-photo">
+      <img class="landing-hero-bg" th:src="@{/img/hero_primegym.webp}" src="/img/hero_primegym.webp"
+           alt="Instalaciones de entrenamiento premium PrimeGym con iluminación dorada y equipamiento de fuerza"
+           fetchpriority="high"/>
+      <div class="landing-hero-overlay" aria-hidden="true"></div>
+
+      <div class="landing-container landing-hero-grid">
+        <div class="landing-hero-copy">
+          <div class="kicker">
+            <span class="gold-line"></span>
+            <span>PRIMEGYM · ALTO RENDIMIENTO Y CONTROL DIGITAL</span>
+          </div>
+          <h1>ENTRENA SIN <span>LÍMITES.</span><br/>GESTIONA CON <span>PRECISIÓN.</span></h1>
+          <p class="landing-lead">
+            Bienvenido a <strong>PrimeGym</strong>: el ecosistema integral donde el entrenamiento de élite
+            se une con una plataforma moderna para administrar socios, membresías, pagos, asistencias
+            y rutinas multimedia personalizadas en tiempo real.
+          </p>
+          <div class="landing-cta-row">
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" href="/login" class="btn-gold">
+              Ingresar a la plataforma <span>↗</span>
+            </a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" href="/dashboard" class="btn-gold">
+              Abrir mi panel <span>↗</span>
+            </a>
+            <a href="#planes" class="btn-outline">Explorar planes</a>
+          </div>
+          <div class="landing-hero-meta">
+            <span><strong>✓</strong> Membresías vigentes al instante</span>
+            <span><strong>✓</strong> Rutinas visuales por entrenador</span>
+            <span><strong>✓</strong> Control diario de asistencia</span>
+          </div>
+        </div>
+
+        <div class="landing-hero-visual">
+          <div class="landing-showcase-card landing-glass">
+            <div class="workspace-pill" style="margin:0 0 22px">
+              <span class="live-dot"></span> SISTEMA OPERATIVO PRIMEGYM <span class="workspace-year">2026</span>
+            </div>
+            <div class="landing-showcase-mark">
+              <img th:src="@{/img/primegym-mark.svg}" src="/img/primegym-mark.svg" alt="PrimeGym"/>
+            </div>
+            <div class="landing-showcase-quote">
+              NO EXCUSES.<br/><em>JUST RESULTS.</em>
+            </div>
+            <p class="landing-showcase-text">
+              Centraliza tu gimnasio en una sola plataforma segura con acceso diferenciado para
+              administradores, recepcionistas, entrenadores y socios.
+            </p>
+            <div class="landing-mini-metrics">
+              <div>
+                <strong>4</strong>
+                <span>Roles activos</span>
+              </div>
+              <div>
+                <strong>8+</strong>
+                <span>Ejercicios</span>
+              </div>
+              <div>
+                <strong>24/7</strong>
+                <span>Tu rutina</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Franja de pilares -->
+    <section class="landing-strip">
+      <div class="landing-container landing-strip-grid">
+        <div class="stat">
+          <span class="label">Gestión Integral</span>
+          <strong>10 MÓDULOS</strong>
+          <span class="foot">Socios · Pagos · Rutinas</span>
+        </div>
+        <div class="stat">
+          <span class="label">Control de Acceso</span>
+          <strong>4 ROLES</strong>
+          <span class="foot">Permisos por perfil</span>
+        </div>
+        <div class="stat">
+          <span class="label">Seguimiento Diario</span>
+          <strong>100% DIGITAL</strong>
+          <span class="foot">Asistencias y vigencias</span>
+        </div>
+        <div class="stat">
+          <span class="label">Infraestructura</span>
+          <strong>TIEMPO REAL</strong>
+          <span class="foot">PostgreSQL en la nube</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Servicios con tarjetas fotograficas -->
+    <section id="servicios" class="landing-section">
+      <div class="landing-container">
+        <div class="landing-section-header">
+          <div class="kicker"><span class="gold-line"></span><span>EXPERIENCIA PRIMEGYM</span></div>
+          <h2>TODO LO QUE NECESITAS EN UN SOLO LUGAR</h2>
+          <p>Diseñado para potenciar tanto el rendimiento de cada socio como la operación diaria del gimnasio.</p>
+        </div>
+
+        <div class="landing-media-grid">
+          <article class="landing-media-card">
+            <div class="landing-media-thumb">
+              <img th:src="@{/img/rutina_press_mancuernas.webp}" src="/img/rutina_press_mancuernas.webp"
+                   alt="Entrenamiento de fuerza con mancuernas en PrimeGym" loading="lazy"/>
+              <span class="landing-media-tag">MEMBRESÍAS</span>
+            </div>
+            <div class="landing-media-body">
+              <h3>Membresías y Planes</h3>
+              <p>Consulta vigencias automáticas, historial de suscripciones y renovaciones sin fricción.</p>
+              <span class="go">Control preciso de fechas →</span>
+            </div>
+          </article>
+
+          <article class="landing-media-card">
+            <div class="landing-media-thumb">
+              <img th:src="@{/img/rutina_jalon_pecho.webp}" src="/img/rutina_jalon_pecho.webp"
+                   alt="Entrenamiento guiado de espalda con polea en PrimeGym" loading="lazy"/>
+              <span class="landing-media-tag">ENTRENAMIENTO</span>
+            </div>
+            <div class="landing-media-body">
+              <h3>Rutinas Personalizadas</h3>
+              <p>Los entrenadores seleccionan ejercicios de la biblioteca visual con instrucciones y videos demostrativos.</p>
+              <span class="go">Seguimiento por objetivo →</span>
+            </div>
+          </article>
+
+          <article class="landing-media-card">
+            <div class="landing-media-thumb">
+              <img th:src="@{/img/rutina_caminadora.webp}" src="/img/rutina_caminadora.webp"
+                   alt="Zona de cardio y caminadoras de alto rendimiento en PrimeGym" loading="lazy"/>
+              <span class="landing-media-tag">OPERACIÓN</span>
+            </div>
+            <div class="landing-media-body">
+              <h3>Pagos y Asistencias</h3>
+              <p>Registro ágil en recepción, trazabilidad de ingresos y control de ingreso diario por documento.</p>
+              <span class="go">Operación sin papel →</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seccion de zonas de entrenamiento -->
+    <section id="entrenamiento" class="landing-section landing-section-alt">
+      <div class="landing-container">
+        <div class="landing-section-header">
+          <div class="kicker"><span class="gold-line"></span><span>ENTRENAMIENTO VISUAL</span></div>
+          <h2>BIBLIOTECA DE EJERCICIOS DE ALTO NIVEL</h2>
+          <p>Cada socio accede desde su panel a rutinas visuales con series, repeticiones, tiempos de descanso e indicaciones técnicas.</p>
+        </div>
+
+        <div class="landing-training-grid">
+          <figure class="landing-training-card">
+            <img th:src="@{/img/rutina_sentadilla.jpg}" src="/img/rutina_sentadilla.jpg"
+                 alt="Ejecución técnica de sentadilla con barra en zona de fuerza" loading="lazy"/>
+            <figcaption>
+              <span>FUERZA · TREN INFERIOR</span>
+              <strong>Sentadilla y Peso Muerto</strong>
+            </figcaption>
+          </figure>
+          <figure class="landing-training-card">
+            <img th:src="@{/img/rutina_plancha.webp}" src="/img/rutina_plancha.webp"
+                 alt="Entrenamiento funcional y estabilidad de core con plancha abdominal" loading="lazy"/>
+            <figcaption>
+              <span>CORE · ESTABILIDAD</span>
+              <strong>Plancha Abdominal Funcional</strong>
+            </figcaption>
+          </figure>
+          <figure class="landing-training-card">
+            <img th:src="@{/img/rutina_remo_sentado.jpg}" src="/img/rutina_remo_sentado.jpg"
+                 alt="Entrenamiento de espalda con remo sentado en polea baja" loading="lazy"/>
+            <figcaption>
+              <span>ESPALDA · HIPERTROFIA</span>
+              <strong>Remo Sentado y Jalón</strong>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planes activos desde Supabase (con respaldo visual si aun no hay planes) -->
+    <section id="planes" class="landing-section">
+      <div class="landing-container">
+        <div class="landing-section-header">
+          <div class="kicker"><span class="gold-line"></span><span>MEMBRESÍAS DISPONIBLES</span></div>
+          <h2>ELIGE EL PLAN IDEAL PARA TU RITMO</h2>
+          <p>Planes flexibles con acceso a nuestras zonas de entrenamiento y seguimiento en la plataforma.</p>
+        </div>
+
+        <div class="landing-plans-grid" th:if="${not #lists.isEmpty(planes)}">
+          <article class="landing-plan-card" th:each="plan, stat : ${planes}"
+                   th:classappend="${stat.index == 1 or (#lists.size(planes) == 1 and stat.index == 0)} ? ' featured' : ''">
+            <div class="landing-plan-badge" th:if="${stat.index == 1 or (#lists.size(planes) == 1 and stat.index == 0)}">RECOMENDADO</div>
+            <div class="landing-plan-duration" th:text="${plan.duracionDias + ' DÍAS'}">30 DÍAS</div>
+            <h3 th:text="${plan.nombre}">Plan Mensual</h3>
+            <div class="landing-plan-price">
+              <span>$</span><strong th:text="${#numbers.formatDecimal(plan.precio, 1, 'POINT', 0, 'COMMA')}">95.000</strong>
+            </div>
+            <p th:text="${plan.descripcion != null and !#strings.isEmpty(plan.descripcion) ? plan.descripcion : 'Acceso completo a instalaciones, registro digital de asistencia y seguimiento de rutinas.'}">
+              Acceso completo al gimnasio.
+            </p>
+            <a th:href="@{/login}" href="/login"
+               th:class="${stat.index == 1 or (#lists.size(planes) == 1 and stat.index == 0)} ? 'btn-gold landing-plan-btn' : 'btn-outline landing-plan-btn'">
+              Ingresar para gestionar <span>↗</span>
+            </a>
+          </article>
+        </div>
+
+        <div class="landing-plans-grid" th:if="${#lists.isEmpty(planes)}">
+          <article class="landing-plan-card">
+            <div class="landing-plan-duration">30 DÍAS</div>
+            <h3>Plan Mensual</h3>
+            <div class="landing-plan-price"><span>$</span><strong>95.000</strong></div>
+            <p>Acceso completo a zona de pesas, cardio y consulta de rutinas desde tu perfil de socio.</p>
+            <a th:href="@{/login}" href="/login" class="btn-outline landing-plan-btn">Ingresar ↗</a>
+          </article>
+          <article class="landing-plan-card featured">
+            <div class="landing-plan-badge">MÁS POPULAR</div>
+            <div class="landing-plan-duration">90 DÍAS</div>
+            <h3>Plan Trimestral</h3>
+            <div class="landing-plan-price"><span>$</span><strong>255.000</strong></div>
+            <p>Ideal para construir disciplina y ver resultados reales con acompañamiento de entrenadores.</p>
+            <a th:href="@{/login}" href="/login" class="btn-gold landing-plan-btn">Ingresar <span>↗</span></a>
+          </article>
+          <article class="landing-plan-card">
+            <div class="landing-plan-duration">365 DÍAS</div>
+            <h3>Plan Anual Elite</h3>
+            <div class="landing-plan-price"><span>$</span><strong>890.000</strong></div>
+            <p>Todo un año de entrenamiento continuo, prioridad en rutinas personalizadas y máxima economía.</p>
+            <a th:href="@{/login}" href="/login" class="btn-outline landing-plan-btn">Ingresar ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ecosistema por roles -->
+    <section id="roles" class="landing-section landing-section-alt">
+      <div class="landing-container">
+        <div class="landing-section-header">
+          <div class="kicker"><span class="gold-line"></span><span>ARQUITECTURA POR ROLES</span></div>
+          <h2>UNA EXPERIENCIA PARA CADA PERFIL</h2>
+          <p>Cada usuario accede exactamente a las herramientas que necesita de forma segura.</p>
+        </div>
+
+        <div class="landing-roles-grid">
+          <div class="landing-role-card">
+            <span class="status-badge">ADMINISTRADOR</span>
+            <h3>Dirección y Control</h3>
+            <p>Indicadores del gimnasio, gestión de socios, entrenadores, planes, membresías, pagos, asistencias y usuarios.</p>
+          </div>
+          <div class="landing-role-card">
+            <span class="status-badge">RECEPCIONISTA</span>
+            <h3>Atención Ágil</h3>
+            <p>Registro de nuevos socios, validación de membresías vigentes, registro de pagos y control diario de asistencia.</p>
+          </div>
+          <div class="landing-role-card">
+            <span class="status-badge">ENTRENADOR</span>
+            <h3>Alto Rendimiento</h3>
+            <p>Creación de rutinas desde la biblioteca visual de ejercicios y asignación personalizada a sus socios.</p>
+          </div>
+          <div class="landing-role-card">
+            <span class="status-badge">SOCIO</span>
+            <h3>Mi Espacio</h3>
+            <p>Consulta directa del estado de tu membresía vigente y acceso visual a tus rutinas asignadas con fotografías y videos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cierre / CTA -->
+    <section id="contacto" class="landing-section">
+      <div class="landing-container">
+        <div class="hero landing-final-cta">
+          <div>
+            <div class="hero-eyebrow">EMPIEZA HOY EN PRIMEGYM</div>
+            <h2>¿LISTO PARA <em>ENTRENAR</em>?</h2>
+            <p>
+              Inicia sesión con tu cuenta de PrimeGym para acceder a tu panel, revisar tu membresía
+              o gestionar la operación del gimnasio.
+            </p>
+            <div class="landing-cta-row" style="margin-top:26px">
+              <a sec:authorize="isAnonymous()" th:href="@{/login}" href="/login" class="btn-gold">
+                Iniciar sesión ahora <span>↗</span>
+              </a>
+              <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" href="/dashboard" class="btn-gold">
+                Ir a mi panel <span>↗</span>
+              </a>
+            </div>
+          </div>
+          <img class="hero-mark" th:src="@{/img/primegym-mark.svg}" src="/img/primegym-mark.svg" alt="Marca PrimeGym"/>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-container landing-footer-inner">
+      <span>© 2026 PRIMEGYM · FITNESS MANAGEMENT</span>
+      <span>JAVA 21 · SPRING MVC · THYMELEAF · SUPABASE POSTGRESQL</span>
+    </div>
+  </footer>
+
+</body>
+</html>

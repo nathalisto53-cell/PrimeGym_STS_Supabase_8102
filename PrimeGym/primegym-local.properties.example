@@ -1,0 +1,28 @@
+# 1) Copia este archivo como "primegym-local.properties" (misma carpeta que pom.xml).
+# 2) Completa SUPABASE_DB_PASSWORD con la CONTRASENA DE LA BASE DE DATOS (no una API key).
+#    Supabase > Project Settings > Database > Database password (Reset database password).
+# 3) primegym-local.properties esta en .gitignore: no lo subas ni lo compartas.
+#
+# Las llaves "publishable" y "secret" de la API NO se usan en esta app: el documento SDD (4.6)
+# define conexion JDBC directa, sin Data API ni REST.
+
+# --- Opcion A: Session pooler (recomendada si tu red no tiene IPv6) ---
+# Copia el host EXACTO desde Supabase > Connect > Session pooler (cambia segun la region del proyecto).
+SUPABASE_DB_URL=jdbc:postgresql://HOST_DEL_SESSION_POOLER:5432/postgres?sslmode=require
+SUPABASE_DB_USER=postgres.rdfcyugvmhcsehtprsdo
+
+# --- Opcion B: conexion directa (requiere IPv6). Comenta la opcion A y descomenta estas dos ---
+# SUPABASE_DB_URL=jdbc:postgresql://db.rdfcyugvmhcsehtprsdo.supabase.co:5432/postgres?sslmode=require
+# SUPABASE_DB_USER=postgres
+
+SUPABASE_DB_PASSWORD=CONTRASENA_DE_LA_BASE_DE_DATOS
+
+# Administrador inicial (opcional, solo si no ejecutaste 02_datos_demo_opcional.sql).
+# Se crea al primer arranque si el usuario no existe. Minimo 12 caracteres. Luego borra estas dos lineas.
+# PRIMEGYM_ADMIN_USERNAME=admin
+# PRIMEGYM_ADMIN_PASSWORD=CAMBIA_POR_UNA_CLAVE_FUERTE_12+
+
+# Escenario de demostracion academica (SOLO DESARROLLO LOCAL - desactivar en produccion).
+# Crea de forma idempotente: demo.admin, demo.recepcion, demo.entrenador, demo.socio y datos de prueba.
+# PRIMEGYM_DEMO_ENABLED=true
+# PRIMEGYM_DEMO_PASSWORD=CAMBIA_POR_CLAVE_DEMO_8+

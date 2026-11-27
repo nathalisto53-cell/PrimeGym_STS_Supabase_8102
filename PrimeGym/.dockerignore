@@ -1,0 +1,12 @@
+.git
+.gitignore
+target/
+.settings/
+.project
+.classpath
+.env
+.env.*
+primegym-local.properties
+primegym-local.properties.example
+*.log
+.DS_Store

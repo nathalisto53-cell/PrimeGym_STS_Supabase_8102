@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Nuevo entrenador | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+<div class="page-heading"><div><h1>Nuevo entrenador</h1><p>Incorpora personal al equipo de PrimeGym.</p></div><div class="page-action"></div></div>
+<div class="flash success" th:if="${ok}"><span>✓</span><span th:text="${ok}">Operación realizada</span></div>
+<div class="flash danger" th:if="${error}"><span>!</span><span th:text="${error}">Error</span></div>
+<section class="form-layout"><div class="panel form-panel"><div class="panel-heading"><span class="form-icon">✦</span><div><h2>Datos profesionales</h2><p>Completa los datos y guarda para continuar.</p></div></div>
+<form th:action="@{/entrenadores/guardar}" th:object="${form}" method="post" class="form-body" novalidate>
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+<div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Revisa la información.</div>
+<div class="form-grid"><div class="field "><label for="nombres">Nombres <span class="req">*</span></label>
+<input class="prime-input" type="text" id="nombres" th:field="*{nombres}" placeholder="Nombres" required/>
+<small class="field-error" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}">Campo inválido</small></div><div class="field "><label for="apellidos">Apellidos <span class="req">*</span></label>
+<input class="prime-input" type="text" id="apellidos" th:field="*{apellidos}" placeholder="Apellidos" required/>
+<small class="field-error" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Campo inválido</small></div><div class="field "><label for="especialidad">Especialidad</label>
+<input class="prime-input" type="text" id="especialidad" th:field="*{especialidad}" placeholder="Especialidad" />
+<small class="field-error" th:if="${#fields.hasErrors('especialidad')}" th:errors="*{especialidad}">Campo inválido</small></div><div class="field "><label for="telefono">Teléfono</label>
+<input class="prime-input" type="text" id="telefono" th:field="*{telefono}" placeholder="Teléfono" />
+<small class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Campo inválido</small></div><div class="field "><label for="correo">Correo</label>
+<input class="prime-input" type="email" id="correo" th:field="*{correo}" placeholder="Correo" />
+<small class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Campo inválido</small></div></div>
+<div class="form-footer"><a class="btn-outline" href="javascript:history.back()">Cancelar</a><button class="btn-gold" type="submit">Guardar cambios <span>↗</span></button></div>
+</form></div><aside class="form-aside"><div class="aside-medal">PG<span>✦</span></div><p class="aside-eyebrow">EXCELENCIA EN CADA DETALLE</p><h3>BUILT<br/>TO <em>LEAD.</em></h3><p>Información organizada, accesos protegidos y operaciones en tiempo real.</p><div class="aside-footer">PRIMEGYM / WEB PLATFORM</div></aside></section>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

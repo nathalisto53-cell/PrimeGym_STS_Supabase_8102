@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Progreso de mis socios | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> ENTRENAMIENTO / SEGUIMIENTO AUTORIZADO</div>
+<div class="page-heading">
+  <div>
+    <h1>Progreso de mis socios</h1>
+    <p>Consulta la evolución física y de entrenamientos únicamente de tus socios asignados que hayan autorizado el acceso.</p>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<section class="panel">
+  <div class="table-responsive">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>SOCIO</th>
+          <th>AUTORIZACIÓN</th>
+          <th>OBJETIVO</th>
+          <th>ÚLTIMO CONTROL</th>
+          <th>SESIONES COMPLETADAS</th>
+          <th class="text-end">ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${socios}" th:with="aut=${autorizadoPorSocio[s.id]}, obj=${objetivoPorSocio[s.id]}, ult=${ultimoPorSocio[s.id]}">
+          <td><strong th:text="${s.nombreCompleto}">Socio</strong></td>
+          <td>
+            <span class="status-badge" th:if="${aut}">AUTORIZADO</span>
+            <span class="mini-btn" th:if="${!aut}">PRIVADO</span>
+          </td>
+          <td th:text="${aut and obj != null ? obj.tipoObjetivo.etiqueta : '—'}">—</td>
+          <td th:text="${aut and ult != null ? ult.fechaRegistro : '—'}">—</td>
+          <td th:text="${aut ? sesionesPorSocio[s.id] : '—'}">—</td>
+          <td class="actions">
+            <a class="table-link" th:if="${aut}" th:href="@{/progreso/socio/{id}(id=${s.id})}">Ver evolución ↗</a>
+            <span class="routine-date" th:if="${!aut}">Sin autorización</span>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(socios)}">
+          <td colspan="6" class="empty-state">Aún no tienes socios con rutinas activas asignadas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

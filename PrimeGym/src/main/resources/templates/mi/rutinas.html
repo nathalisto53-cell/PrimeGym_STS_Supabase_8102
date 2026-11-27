@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Mis rutinas | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> MI ESPACIO / PRIMEGYM</div>
+<div class="page-heading">
+  <div>
+    <h1>Mis rutinas</h1>
+    <p>Entrenamientos asignados para <strong th:text="${socio.nombreCompleto}">Socio</strong> con guías visuales y técnicas.</p>
+  </div>
+  <div class="page-action" style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn-outline" th:href="@{/mi/membresia}">Mi membresía ↗</a>
+    <a class="btn-gold" th:href="@{/mi/evolucion#entrenamientos}">Registrar sesión <span>↗</span></a>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<section class="member-routine-block" th:each="a : ${asignaciones}" th:with="listaEj=${ejerciciosPorRutina[a.rutina.id]}">
+  <div class="detail-card member-routine-header">
+    <div class="member-routine-top">
+      <div>
+        <span class="status-badge">RUTINA ACTIVA</span>
+        <span class="routine-count-pill" th:text="${#lists.size(listaEj) + ' ejercicios'}">0 ejercicios</span>
+      </div>
+      <div class="detail-meta">
+        <span><strong>Entrenador:</strong> <span th:text="${a.rutina.entrenador.nombreCompleto}">Entrenador</span></span>
+        <span><strong>Asignada:</strong> <span th:text="${a.fechaAsignacion}">2026-11-26</span></span>
+        <span th:if="${a.fechaFin != null}"><strong>Vigente hasta:</strong> <span th:text="${a.fechaFin}">2026-12-26</span></span>
+      </div>
+    </div>
+    <h2 class="member-routine-title" th:text="${a.rutina.nombre}">Mi rutina</h2>
+    <p th:text="${a.rutina.descripcion != null and !#strings.isEmpty(a.rutina.descripcion) ? a.rutina.descripcion : 'Sigue las indicaciones de tu entrenador y mantén una técnica controlada en cada serie.'}">Descripción</p>
+  </div>
+
+  <div class="exercise-cards-grid" th:if="${not #lists.isEmpty(listaEj)}">
+    <article class="exercise-card" th:each="e : ${listaEj}">
+      <div class="exercise-media">
+        <img th:if="${e.imagenUrlEfectiva != null}" th:src="@{${e.imagenUrlEfectiva}}"
+             th:alt="${'Demostración visual de ' + e.nombreEjercicio}" loading="lazy"/>
+        <div class="exercise-media-empty" th:if="${e.imagenUrlEfectiva == null}">
+          <span>⚡</span>
+          <small>Guía técnica</small>
+        </div>
+        <span class="exercise-muscle-badge" th:text="${e.grupoMuscularEfectivo}">Grupo muscular</span>
+      </div>
+
+      <div class="exercise-body">
+        <h3 th:text="${e.nombreEjercicio}">Ejercicio</h3>
+
+        <div class="exercise-pills">
+          <span>Series: <strong th:text="${e.series}">4</strong></span>
+          <span>Reps: <strong th:text="${e.repeticiones}">10</strong></span>
+          <span th:if="${e.descansoEfectivo != null}">Descanso: <strong th:text="${e.descansoEfectivo + 's'}">60s</strong></span>
+        </div>
+
+        <p class="exercise-instructions" th:if="${e.instruccionesEfectivas != null}" th:text="${e.instruccionesEfectivas}">
+          Instrucciones técnicas.
+        </p>
+
+        <div class="exercise-note" th:if="${e.observaciones != null and !#strings.isEmpty(e.observaciones)}">
+          <strong>Indicación de tu entrenador:</strong> <span th:text="${e.observaciones}">Observación</span>
+        </div>
+
+        <div class="exercise-card-actions" th:if="${e.videoUrlEfectiva != null}">
+          <button type="button" class="btn-gold btn-sm-prime btn-ver-video"
+                  th:attr="data-video-url=@{${e.videoUrlEfectiva}},data-video-titulo=${e.nombreEjercicio},data-video-grupo=${e.grupoMuscularEfectivo}">
+            ▶ Ver video
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="detail-card" th:if="${#lists.isEmpty(listaEj)}">
+    Tu entrenador aún está agregando ejercicios a esta rutina.
+  </div>
+</section>
+
+<div class="detail-card" th:if="${#lists.isEmpty(asignaciones)}">
+  <h3>Aún no tienes rutinas asignadas</h3>
+  <p>Consulta con tu entrenador en PrimeGym para que te asigne un plan personalizado.</p>
+</div>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<div th:replace="~{fragments/layout :: modalVideo}"></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Detalle de progreso | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> PROGRESO DE MIS SOCIOS / SEGUIMIENTO AUTORIZADO</div>
+<div class="page-heading">
+  <div>
+    <h1 th:text="${socio.nombreCompleto}">Socio</h1>
+    <p>Evolución autorizada, controles trimestrales, sesiones completadas y rutinas asignadas.</p>
+  </div>
+  <div class="page-action">
+    <a class="btn-outline" th:href="@{/progreso}">← Volver al listado</a>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<section class="stats">
+  <div class="stat">
+    <span class="label">Objetivo físico</span>
+    <strong style="font-size:26px" th:text="${objetivo != null ? objetivo.tipoObjetivo.etiqueta : 'Sin definir'}">—</strong>
+    <span class="foot" th:text="${objetivo != null and objetivo.valorObjetivo != null ? 'Meta: ' + objetivo.valorObjetivo + ' ' + (objetivo.unidad != null ? objetivo.unidad : '') : 'Seguimiento personalizado'}">—</span>
+  </div>
+  <div class="stat">
+    <span class="label">Último peso registrado</span>
+    <strong th:text="${registroActual != null and registroActual.pesoKg != null ? registroActual.pesoKg + ' kg' : '—'}">—</strong>
+    <span class="foot" th:text="${diffPesoInicial != null ? 'Variación vs inicial: ' + (diffPesoInicial.signum() > 0 ? '+' : '') + diffPesoInicial + ' kg' : 'Sin comparativa aún'}">—</span>
+  </div>
+  <div class="stat">
+    <span class="label">Próximo control</span>
+    <strong th:text="${proximoControl != null ? proximoControl : '—'}">—</strong>
+    <span class="foot">Calendario trimestral</span>
+  </div>
+  <div class="stat">
+    <span class="label">Sesiones este mes</span>
+    <strong th:text="${sesionesMes + ' / ' + programadasMes}">0 / 12</strong>
+    <span class="foot">Adherencia mensual</span>
+  </div>
+</section>
+
+<!-- Rutinas asignadas por este entrenador con acceso directo a ajustarlas -->
+<section class="panel evo-panel">
+  <div class="panel-heading">
+    <span class="form-icon">⚡</span>
+    <div>
+      <h2>Rutina actualmente asignada</h2>
+      <p>Puedes ajustar ejercicios o indicaciones directamente sobre tus rutinas asignadas a este socio.</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>RUTINA</th>
+          <th>ASIGNADA</th>
+          <th>VIGENTE HASTA</th>
+          <th class="text-end">AJUSTAR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${rutinasAsignadas}">
+          <td th:text="${a.rutina.nombre}">Fuerza Total</td>
+          <td th:text="${a.fechaAsignacion}">2026-11-26</td>
+          <td th:text="${a.fechaFin != null ? a.fechaFin : 'Abierta'}">—</td>
+          <td class="actions">
+            <a class="table-link" th:href="@{/rutinas/ejercicios/{id}(id=${a.rutina.id})}">Ajustar ejercicios ↗</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Grafica de peso -->
+<section class="panel evo-panel" th:if="${not #lists.isEmpty(valoresPeso)}">
+  <div class="panel-heading">
+    <span class="form-icon">◈</span>
+    <div>
+      <h2>Evolución del peso corporal (kg)</h2>
+      <p>Datos reales registrados por el socio en Supabase.</p>
+    </div>
+  </div>
+  <div class="evo-chart-body">
+    <canvas id="chartPesoEntrenador"></canvas>
+  </div>
+</section>
+
+<!-- Registros trimestrales + formulario de observacion del entrenador -->
+<section class="panel evo-panel">
+  <div class="panel-heading">
+    <span class="form-icon">▦</span>
+    <div>
+      <h2>Controles corporales y observaciones</h2>
+      <p>Añade observaciones técnicas a cada control sin modificar las medidas históricas del socio.</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>FECHA</th>
+          <th>TIPO</th>
+          <th>PESO</th>
+          <th>MEDIDAS (CIN / CAD / PEC / BRA / MUS)</th>
+          <th>OBSERVACIÓN DEL ENTRENADOR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${historialRegistros}">
+          <td th:text="${r.fechaRegistro}">2026-11-26</td>
+          <td><span class="status-badge" th:text="${r.tipoControl}">TRIMESTRAL</span></td>
+          <td th:text="${r.pesoKg != null ? r.pesoKg + ' kg' : '—'}">—</td>
+          <td th:text="${(r.cinturaCm != null ? r.cinturaCm : '—') + ' / ' + (r.caderaCm != null ? r.caderaCm : '—') + ' / ' + (r.pechoCm != null ? r.pechoCm : '—') + ' / ' + (r.brazoCm != null ? r.brazoCm : '—') + ' / ' + (r.musloCm != null ? r.musloCm : '—')}">—</td>
+          <td>
+            <form method="post" th:action="@{/progreso/socio/{sid}/observacion/{rid}(sid=${socio.id},rid=${r.id})}" class="evo-obs-form">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <input class="prime-input" type="text" name="observacionEntrenador" th:value="${r.observacionEntrenador}" placeholder="Agregar nota técnica..."/>
+              <button class="mini-btn" type="submit">Guardar</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(historialRegistros)}">
+          <td colspan="5" class="empty-state">Este socio aún no ha registrado medidas corporales.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Sesiones y evolucion del rendimiento -->
+<section class="panel evo-panel">
+  <div class="panel-heading">
+    <span class="form-icon">✓</span>
+    <div>
+      <h2>Sesiones y evolución de cargas</h2>
+      <p>Historial de entrenamientos completados y cargas levantadas en ejercicios de fuerza.</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>FECHA</th>
+          <th>EJERCICIO</th>
+          <th>SERIES × REPS</th>
+          <th>CARGA UTILIZADA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="ren : ${rendimientos}">
+          <td th:text="${ren.sesion.fechaRealizacion}">2026-11-26</td>
+          <td th:text="${ren.nombreEjercicio}">Sentadilla</td>
+          <td th:text="${ren.seriesRealizadas + ' × ' + ren.repeticionesRealizadas}">4 × 10</td>
+          <td><strong style="color:var(--gold-bright)" th:text="${ren.cargaKg != null ? ren.cargaKg + ' kg' : 'Peso corporal'}">50 kg</strong></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rendimientos)}">
+          <td colspan="4" class="empty-state">Aún no hay registros de cargas por ejercicio.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+(() => {
+  const fechas = /*[[${fechasPeso}]]*/ [];
+  const valores = /*[[${valoresPeso}]]*/ [];
+  const ctx = document.getElementById('chartPesoEntrenador');
+  if (ctx && fechas.length > 0) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: fechas,
+        datasets: [{
+          label: 'Peso corporal (kg)',
+          data: valores,
+          borderColor: '#d6ad59',
+          backgroundColor: 'rgba(214,173,89,0.16)',
+          pointBackgroundColor: '#f6cf7b',
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#e5e5e0' } } },
+        scales: {
+          x: { ticks: { color: '#9a9d9f' }, grid: { color: 'rgba(255,255,255,0.08)' } },
+          y: { ticks: { color: '#9a9d9f' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+        }
+      }
+    });
+  }
+})();
+</script>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

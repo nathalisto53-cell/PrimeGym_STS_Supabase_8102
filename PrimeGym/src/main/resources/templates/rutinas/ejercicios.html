@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Ejercicios de rutina | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> ENTRENAMIENTO / PRIMEGYM</div>
+<div class="page-heading">
+  <div>
+    <h1 th:text="${rutina.nombre}">Ejercicios de rutina</h1>
+    <p th:text="${rutina.descripcion != null and !#strings.isEmpty(rutina.descripcion) ? rutina.descripcion : 'Configura los ejercicios, series, repeticiones y multimedia de esta rutina.'}">Configura los movimientos de esta rutina.</p>
+  </div>
+  <div class="page-action" style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn-outline" th:href="@{/rutinas}">← Mis rutinas</a>
+    <a class="btn-gold" th:href="@{/rutinas/asignar/{id}(id=${rutina.id})}">Asignar a socio <span>↗</span></a>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<div class="detail-card">
+  <div class="detail-meta">
+    <span><strong>Entrenador:</strong> <span th:text="${rutina.entrenador.nombreCompleto}">Entrenador</span></span>
+    <span><strong>Creación:</strong> <span th:text="${rutina.fechaCreacion}">2026-11-26</span></span>
+    <span><strong>Ejercicios configurados:</strong> <span th:text="${#lists.size(ejercicios)}">0</span></span>
+  </div>
+</div>
+
+<!-- Tarjetas visuales de ejercicios actuales en la rutina -->
+<section style="margin-bottom:32px">
+  <div class="section-head">Ejercicios de esta rutina</div>
+
+  <div class="exercise-cards-grid" th:if="${not #lists.isEmpty(ejercicios)}">
+    <article class="exercise-card" th:each="e : ${ejercicios}">
+      <div class="exercise-media">
+        <img th:if="${e.imagenUrlEfectiva != null}" th:src="@{${e.imagenUrlEfectiva}}"
+             th:alt="${'Fotografía demostrativa de ' + e.nombreEjercicio}" loading="lazy"/>
+        <div class="exercise-media-empty" th:if="${e.imagenUrlEfectiva == null}">
+          <span>⚡</span>
+          <small>Sin imagen asignada</small>
+        </div>
+        <span class="exercise-muscle-badge" th:text="${e.grupoMuscularEfectivo}">Grupo muscular</span>
+      </div>
+
+      <div class="exercise-body">
+        <h3 th:text="${e.nombreEjercicio}">Ejercicio</h3>
+
+        <div class="exercise-pills">
+          <span>Series: <strong th:text="${e.series}">4</strong></span>
+          <span>Reps: <strong th:text="${e.repeticiones}">10</strong></span>
+          <span th:if="${e.descansoEfectivo != null}">Descanso: <strong th:text="${e.descansoEfectivo + 's'}">60s</strong></span>
+        </div>
+
+        <p class="exercise-instructions" th:if="${e.instruccionesEfectivas != null}" th:text="${e.instruccionesEfectivas}">
+          Instrucciones técnicas del movimiento.
+        </p>
+
+        <div class="exercise-note" th:if="${e.observaciones != null and !#strings.isEmpty(e.observaciones)}">
+          <strong>Nota del entrenador:</strong> <span th:text="${e.observaciones}">Observación</span>
+        </div>
+
+        <div class="exercise-card-actions">
+          <button type="button" class="btn-gold btn-sm-prime btn-ver-video"
+                  th:if="${e.videoUrlEfectiva != null}"
+                  th:attr="data-video-url=@{${e.videoUrlEfectiva}},data-video-titulo=${e.nombreEjercicio},data-video-grupo=${e.grupoMuscularEfectivo}">
+            ▶ Ver video
+          </button>
+          <form class="inline-form" method="post"
+                th:action="@{/rutinas/ejercicios/{rid}/eliminar/{eid}(rid=${rutina.id},eid=${e.id})}"
+                data-confirm="¿Retirar este ejercicio de la rutina?">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button class="mini-btn danger-text" type="submit">Quitar</button>
+          </form>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="detail-card" th:if="${#lists.isEmpty(ejercicios)}">
+    Esta rutina aún no tiene ejercicios. Selecciona uno de la biblioteca o crea uno personalizado abajo.
+  </div>
+</section>
+
+<!-- Formulario para agregar desde biblioteca o personalizado -->
+<section class="form-layout">
+  <div class="panel form-panel">
+    <div class="panel-heading">
+      <span class="form-icon">✦</span>
+      <div>
+        <h2>Añadir ejercicio a la rutina</h2>
+        <p>Elige un ejercicio de la biblioteca reutilizable o personaliza los detalles para tu socio.</p>
+      </div>
+    </div>
+
+    <form th:action="@{/rutinas/ejercicios/{id}(id=${rutina.id})}" th:object="${form}" method="post" class="form-body" novalidate>
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Revisa la información.</div>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="catalogoId">Seleccionar desde la biblioteca de ejercicios (recomendado)</label>
+          <select id="catalogoId" class="prime-input" th:field="*{catalogoId}">
+            <option value="">— Ejercicio personalizado o elige de la biblioteca —</option>
+            <option th:each="c : ${catalogo}"
+                    th:value="${c.id}"
+                    th:text="${c.nombre + ' (' + c.grupoMuscular + ')'}"
+                    th:attr="data-nombre=${c.nombre},data-grupo=${c.grupoMuscular},data-imagen=${c.imagenUrl},data-video=${c.videoUrl},data-instrucciones=${c.instrucciones},data-descanso=${c.descansoSugeridoSegundos}">
+              Ejercicio
+            </option>
+          </select>
+          <div id="catalogoPreview" class="catalogo-preview" hidden>
+            <img id="catalogoPreviewImg" src="" alt="Vista previa"/>
+            <div>
+              <strong>Ejercicio seleccionado de la biblioteca</strong>
+              <small id="catalogoPreviewMeta"></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nombreEjercicio">Nombre del ejercicio <span class="req">*</span></label>
+          <input class="prime-input" type="text" id="nombreEjercicio" th:field="*{nombreEjercicio}" placeholder="Ej. Sentadilla con barra"/>
+          <small class="field-error" th:if="${#fields.hasErrors('nombreEjercicio')}" th:errors="*{nombreEjercicio}">Campo inválido</small>
+        </div>
+
+        <div class="field">
+          <label for="grupoMuscular">Grupo muscular</label>
+          <input class="prime-input" type="text" id="grupoMuscular" th:field="*{grupoMuscular}" placeholder="Ej. Piernas y glúteos"/>
+        </div>
+
+        <div class="field">
+          <label for="series">Series <span class="req">*</span></label>
+          <input class="prime-input" type="number" min="1" id="series" th:field="*{series}" placeholder="Ej. 4" required/>
+          <small class="field-error" th:if="${#fields.hasErrors('series')}" th:errors="*{series}">Campo inválido</small>
+        </div>
+
+        <div class="field">
+          <label for="repeticiones">Repeticiones <span class="req">*</span></label>
+          <input class="prime-input" type="number" min="1" id="repeticiones" th:field="*{repeticiones}" placeholder="Ej. 12" required/>
+          <small class="field-error" th:if="${#fields.hasErrors('repeticiones')}" th:errors="*{repeticiones}">Campo inválido</small>
+        </div>
+
+        <div class="field">
+          <label for="descansoSegundos">Tiempo de descanso (segundos)</label>
+          <input class="prime-input" type="number" min="0" id="descansoSegundos" th:field="*{descansoSegundos}" placeholder="Ej. 60"/>
+          <small class="field-error" th:if="${#fields.hasErrors('descansoSegundos')}" th:errors="*{descansoSegundos}">Campo inválido</small>
+        </div>
+
+        <div class="field">
+          <label for="imagenUrl">Ruta de imagen demostrativa (opcional)</label>
+          <input class="prime-input" type="text" id="imagenUrl" th:field="*{imagenUrl}" placeholder="/img/rutina_sentadilla.jpg"/>
+        </div>
+
+        <div class="field full">
+          <label for="videoUrl">Ruta de video demostrativo MP4 (opcional, solo si el archivo existe en /video/)</label>
+          <input class="prime-input" type="text" id="videoUrl" th:field="*{videoUrl}" placeholder="/video/sentadilla.mp4"/>
+        </div>
+
+        <div class="field full">
+          <label for="instrucciones">Instrucciones técnicas</label>
+          <textarea class="prime-input" id="instrucciones" rows="3" th:field="*{instrucciones}" placeholder="Postura, respiración y rango de movimiento..."></textarea>
+        </div>
+
+        <div class="field full">
+          <label for="observaciones">Observaciones del entrenador para este socio</label>
+          <textarea class="prime-input" id="observaciones" rows="2" th:field="*{observaciones}" placeholder="Ej. Controlar la fase excéntrica en 3 segundos"></textarea>
+          <small class="field-error" th:if="${#fields.hasErrors('observaciones')}" th:errors="*{observaciones}">Campo inválido</small>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <a class="btn-outline" th:href="@{/rutinas}">Volver</a>
+        <button class="btn-gold" type="submit">Agregar ejercicio <span>↗</span></button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="form-aside">
+    <div class="aside-medal">PG<span>✦</span></div>
+    <p class="aside-eyebrow">BIBLIOTECA REUTILIZABLE</p>
+    <h3>TRAIN<br/><em>SMART.</em></h3>
+    <p>Al seleccionar un ejercicio de la biblioteca, se vincula sin duplicarlo y puedes ajustar series, repeticiones, descanso y notas para cada rutina.</p>
+    <div class="aside-footer">PRIMEGYM / MULTIMEDIA</div>
+  </aside>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<div th:replace="~{fragments/layout :: modalVideo}"></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

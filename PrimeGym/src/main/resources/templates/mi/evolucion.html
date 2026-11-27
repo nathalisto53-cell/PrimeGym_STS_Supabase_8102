@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Mi Evolución | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> MI ESPACIO / SEGUIMIENTO PERSONAL</div>
+<div class="page-heading">
+  <div>
+    <h1>Mi Evolución</h1>
+    <p th:text="${mensajeNeutral}">Registra tus objetivos, controles trimestrales y sesiones de entrenamiento a tu ritmo.</p>
+  </div>
+  <div class="page-action" style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn-outline" th:href="@{/mi/rutinas}">Ver mis rutinas ↗</a>
+    <a class="btn-gold" href="#nuevo-control">+ Nuevo control <span>↗</span></a>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<!-- Indicadores principales -->
+<section class="stats">
+  <div class="stat">
+    <span class="label">Peso inicial / actual</span>
+    <strong th:text="${registroActual != null and registroActual.pesoKg != null ? registroActual.pesoKg + ' kg' : '—'}">—</strong>
+    <span class="foot" th:if="${registroInicial != null and registroInicial.pesoKg != null}"
+          th:text="${'Inicial: ' + registroInicial.pesoKg + ' kg' + (diffPesoInicial != null ? ' · Variación: ' + (diffPesoInicial.signum() > 0 ? '+' : '') + diffPesoInicial + ' kg' : '')}">
+      Inicial
+    </span>
+    <span class="foot" th:if="${registroInicial == null or registroInicial.pesoKg == null}">Registro corporal voluntario</span>
+  </div>
+
+  <div class="stat">
+    <span class="label">Próximo control trimestral</span>
+    <strong th:text="${proximoControl != null ? proximoControl : 'Sin iniciar'}">—</strong>
+    <span class="foot" th:if="${diasParaControl != null and diasParaControl > 0}" th:text="${'Faltan ' + diasParaControl + ' días'}">En curso</span>
+    <span class="foot" th:if="${diasParaControl != null and diasParaControl <= 0}">Disponible para registrar control</span>
+    <span class="foot" th:if="${diasParaControl == null}">Registra tus medidas iniciales</span>
+  </div>
+
+  <div class="stat">
+    <span class="label">Sesiones este mes</span>
+    <strong th:text="${sesionesMes + ' / ' + programadasMes}">0 / 12</strong>
+    <span class="foot" th:text="${'Total completadas: ' + sesionesTotales}">Total completadas</span>
+  </div>
+
+  <div class="stat">
+    <span class="label">Privacidad con entrenador</span>
+    <strong th:text="${objetivo == null or objetivo.compartirConEntrenador ? 'AUTORIZADO' : 'PRIVADO'}">AUTORIZADO</strong>
+    <span class="foot">Configurable en Mi objetivo</span>
+  </div>
+</section>
+
+<!-- Seccion Mi Objetivo -->
+<section class="panel evo-panel" id="mi-objetivo">
+  <div class="panel-heading">
+    <span class="form-icon">◎</span>
+    <div>
+      <h2>Mi objetivo físico</h2>
+      <p>Define tu enfoque principal y decide si autorizas a tu entrenador asignado a consultar tu evolución.</p>
+    </div>
+  </div>
+  <div class="form-body">
+    <div class="evo-goal-summary" th:if="${objetivo != null}">
+      <span class="status-badge" th:text="${objetivo.tipoObjetivo.etiqueta}">Aumentar masa muscular</span>
+      <span class="routine-count-pill" th:if="${objetivo.valorObjetivo != null}"
+            th:text="${'Meta de referencia: ' + objetivo.valorObjetivo + (objetivo.unidad != null ? ' ' + objetivo.unidad : '')}">Meta</span>
+      <span class="routine-date" th:text="${'Inicio: ' + objetivo.fechaInicio}">Fecha inicio</span>
+      <p class="evo-goal-desc" th:if="${objetivo.descripcion != null}" th:text="${objetivo.descripcion}">Descripción</p>
+    </div>
+
+    <form th:action="@{/mi/evolucion/objetivo}" th:object="${objetivoForm}" method="post" novalidate>
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <div class="form-grid">
+        <div class="field">
+          <label for="tipoObjetivo">Objetivo principal <span class="req">*</span></label>
+          <select id="tipoObjetivo" class="prime-input" th:field="*{tipoObjetivo}" required>
+            <option value="">Selecciona tu objetivo</option>
+            <option th:each="t : ${tiposObjetivo}" th:value="${t.name()}" th:text="${t.etiqueta}">Objetivo</option>
+          </select>
+          <small class="field-error" th:if="${#fields.hasErrors('tipoObjetivo')}" th:errors="*{tipoObjetivo}">Requerido</small>
+        </div>
+
+        <div class="field">
+          <label for="fechaInicio">Fecha de inicio <span class="req">*</span></label>
+          <input class="prime-input" type="date" id="fechaInicio" th:field="*{fechaInicio}" required/>
+          <small class="field-error" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}">Requerido</small>
+        </div>
+
+        <div class="field">
+          <label for="valorObjetivo">Valor objetivo (opcional)</label>
+          <input class="prime-input" type="number" step="0.01" id="valorObjetivo" th:field="*{valorObjetivo}" placeholder="Solo si aplica (ej. 68.0)"/>
+        </div>
+
+        <div class="field">
+          <label for="unidad">Unidad de referencia (opcional)</label>
+          <input class="prime-input" type="text" id="unidad" th:field="*{unidad}" placeholder="Ej. kg, cm, min"/>
+        </div>
+
+        <div class="field">
+          <label for="sesionesProgramadasMes">Sesiones programadas por mes <span class="req">*</span></label>
+          <input class="prime-input" type="number" min="1" max="60" id="sesionesProgramadasMes" th:field="*{sesionesProgramadasMes}" required/>
+        </div>
+
+        <div class="field evo-check-field">
+          <label class="evo-checkbox">
+            <input type="checkbox" th:field="*{compartirConEntrenador}"/>
+            <span>Autorizo a mi entrenador asignado a consultar mi evolución física</span>
+          </label>
+        </div>
+
+        <div class="field full">
+          <label for="descripcion">Descripción personal (opcional)</label>
+          <textarea class="prime-input" id="descripcion" rows="2" th:field="*{descripcion}" placeholder="¿Qué quieres lograr o en qué te gustaría enfocarte?"></textarea>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn-gold" type="submit">Guardar objetivo <span>↗</span></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Graficas Chart.js alimentadas desde Thymeleaf (sin REST) -->
+<section class="evo-charts-grid">
+  <div class="panel evo-chart-card">
+    <div class="panel-heading">
+      <span class="form-icon">◈</span>
+      <div>
+        <h2>Evolución del peso corporal</h2>
+        <p>Valores reales registrados en kg por fecha de control.</p>
+      </div>
+    </div>
+    <div class="evo-chart-body">
+      <canvas id="chartPeso" th:if="${not #lists.isEmpty(valoresPeso)}"></canvas>
+      <p class="empty-state" th:if="${#lists.isEmpty(valoresPeso)}">Aún no hay registros de peso corporal para graficar.</p>
+    </div>
+  </div>
+
+  <div class="panel evo-chart-card">
+    <div class="panel-heading">
+      <span class="form-icon">◇</span>
+      <div>
+        <h2>Evolución de medidas corporales (cm)</h2>
+        <p>Cintura, cadera, pecho, brazo y muslo a lo largo del tiempo.</p>
+      </div>
+    </div>
+    <div class="evo-chart-body">
+      <canvas id="chartMedidas" th:if="${not #lists.isEmpty(fechasMedidas)}"></canvas>
+      <p class="empty-state" th:if="${#lists.isEmpty(fechasMedidas)}">Registra medidas opcionales para visualizar su evolución.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Comparativa de medidas iniciales vs actuales -->
+<section class="panel evo-panel" th:if="${registroInicial != null and registroActual != null}">
+  <div class="panel-heading">
+    <span class="form-icon">▦</span>
+    <div>
+      <h2>Comparativa corporal</h2>
+      <p>Punto de partida vs control más reciente (referencia objetiva de tu proceso).</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>MEDIDA</th>
+          <th>INICIAL (<span th:text="${registroInicial.fechaRegistro}">—</span>)</th>
+          <th>ANTERIOR</th>
+          <th>ACTUAL (<span th:text="${registroActual.fechaRegistro}">—</span>)</th>
+          <th>VARIACIÓN VS INICIAL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Peso corporal (kg)</td>
+          <td th:text="${registroInicial.pesoKg != null ? registroInicial.pesoKg + ' kg' : '—'}">—</td>
+          <td th:text="${registroAnterior != null and registroAnterior.pesoKg != null ? registroAnterior.pesoKg + ' kg' : '—'}">—</td>
+          <td th:text="${registroActual.pesoKg != null ? registroActual.pesoKg + ' kg' : '—'}">—</td>
+          <td th:text="${diffPesoInicial != null ? (diffPesoInicial.signum() > 0 ? '+' : '') + diffPesoInicial + ' kg' : '—'}">—</td>
+        </tr>
+        <tr>
+          <td>Cintura (cm)</td>
+          <td th:text="${registroInicial.cinturaCm != null ? registroInicial.cinturaCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroAnterior != null and registroAnterior.cinturaCm != null ? registroAnterior.cinturaCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroActual.cinturaCm != null ? registroActual.cinturaCm + ' cm' : '—'}">—</td>
+          <td th:text="${diffCintura != null ? (diffCintura.signum() > 0 ? '+' : '') + diffCintura + ' cm' : '—'}">—</td>
+        </tr>
+        <tr>
+          <td>Cadera (cm)</td>
+          <td th:text="${registroInicial.caderaCm != null ? registroInicial.caderaCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroAnterior != null and registroAnterior.caderaCm != null ? registroAnterior.caderaCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroActual.caderaCm != null ? registroActual.caderaCm + ' cm' : '—'}">—</td>
+          <td th:text="${diffCadera != null ? (diffCadera.signum() > 0 ? '+' : '') + diffCadera + ' cm' : '—'}">—</td>
+        </tr>
+        <tr>
+          <td>Pecho (cm)</td>
+          <td th:text="${registroInicial.pechoCm != null ? registroInicial.pechoCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroAnterior != null and registroAnterior.pechoCm != null ? registroAnterior.pechoCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroActual.pechoCm != null ? registroActual.pechoCm + ' cm' : '—'}">—</td>
+          <td th:text="${diffPecho != null ? (diffPecho.signum() > 0 ? '+' : '') + diffPecho + ' cm' : '—'}">—</td>
+        </tr>
+        <tr>
+          <td>Brazo (cm)</td>
+          <td th:text="${registroInicial.brazoCm != null ? registroInicial.brazoCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroAnterior != null and registroAnterior.brazoCm != null ? registroAnterior.brazoCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroActual.brazoCm != null ? registroActual.brazoCm + ' cm' : '—'}">—</td>
+          <td th:text="${diffBrazo != null ? (diffBrazo.signum() > 0 ? '+' : '') + diffBrazo + ' cm' : '—'}">—</td>
+        </tr>
+        <tr>
+          <td>Muslo (cm)</td>
+          <td th:text="${registroInicial.musloCm != null ? registroInicial.musloCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroAnterior != null and registroAnterior.musloCm != null ? registroAnterior.musloCm + ' cm' : '—'}">—</td>
+          <td th:text="${registroActual.musloCm != null ? registroActual.musloCm + ' cm' : '—'}">—</td>
+          <td th:text="${diffMuslo != null ? (diffMuslo.signum() > 0 ? '+' : '') + diffMuslo + ' cm' : '—'}">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Formulario de nuevo control corporal -->
+<section class="panel evo-panel" id="nuevo-control">
+  <div class="panel-heading">
+    <span class="form-icon">✦</span>
+    <div>
+      <h2 th:text="${registroInicial == null ? 'Registrar medidas iniciales' : 'Registrar nuevo control corporal'}">Registrar control corporal</h2>
+      <p>Todas las medidas son voluntarias. Los controles adicionales conservan el calendario principal trimestral.</p>
+    </div>
+  </div>
+  <form th:action="@{/mi/evolucion/medidas}" th:object="${registroForm}" method="post" class="form-body" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="fechaRegistro">Fecha de registro <span class="req">*</span></label>
+        <input class="prime-input" type="date" id="fechaRegistro" th:field="*{fechaRegistro}" required/>
+      </div>
+      <div class="field">
+        <label for="tipoControl">Tipo de control <span class="req">*</span></label>
+        <select id="tipoControl" class="prime-input" th:field="*{tipoControl}">
+          <option value="INICIAL" th:if="${registroInicial == null}">Control inicial</option>
+          <option value="TRIMESTRAL">Control trimestral (cada 3 meses)</option>
+          <option value="ADICIONAL">Control adicional (no altera calendario trimestral)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pesoKg">Peso corporal (kg)</label>
+        <input class="prime-input" type="number" step="0.01" id="pesoKg" th:field="*{pesoKg}" placeholder="Ej. 66.5"/>
+      </div>
+      <div class="field">
+        <label for="estaturaCm">Estatura (cm, opcional)</label>
+        <input class="prime-input" type="number" step="0.1" id="estaturaCm" th:field="*{estaturaCm}" placeholder="Ej. 168.0"/>
+      </div>
+      <div class="field">
+        <label for="cinturaCm">Cintura (cm, opcional)</label>
+        <input class="prime-input" type="number" step="0.1" id="cinturaCm" th:field="*{cinturaCm}" placeholder="Ej. 75.0"/>
+      </div>
+      <div class="field">
+        <label for="caderaCm">Cadera (cm, opcional)</label>
+        <input class="prime-input" type="number" step="0.1" id="caderaCm" th:field="*{caderaCm}" placeholder="Ej. 96.0"/>
+      </div>
+      <div class="field">
+        <label for="pechoCm">Pecho (cm, opcional)</label>
+        <input class="prime-input" type="number" step="0.1" id="pechoCm" th:field="*{pechoCm}" placeholder="Ej. 92.0"/>
+      </div>
+      <div class="field">
+        <label for="brazoCm">Brazo (cm, opcional)</label>
+        <input class="prime-input" type="number" step="0.1" id="brazoCm" th:field="*{brazoCm}" placeholder="Ej. 31.0"/>
+      </div>
+      <div class="field">
+        <label for="musloCm">Muslo (cm, opcional)</label>
+        <input class="prime-input" type="number" step="0.1" id="musloCm" th:field="*{musloCm}" placeholder="Ej. 55.0"/>
+      </div>
+      <div class="field full">
+        <label for="observacionesMedida">Notas personales del control</label>
+        <textarea class="prime-input" id="observacionesMedida" rows="2" th:field="*{observaciones}" placeholder="Sensaciones, energía o notas del día..."></textarea>
+      </div>
+    </div>
+    <div class="form-footer">
+      <button class="btn-gold" type="submit">Guardar control <span>↗</span></button>
+    </div>
+  </form>
+</section>
+
+<!-- Historial de controles -->
+<section class="panel evo-panel">
+  <div class="panel-heading">
+    <span class="form-icon">✓</span>
+    <div>
+      <h2>Historial de controles corporales</h2>
+      <p>Se conservan todos tus registros históricos. Si cometiste un error de digitación, puedes corregirlo con trazabilidad.</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>FECHA</th>
+          <th>TIPO</th>
+          <th>PESO</th>
+          <th>CINTURA / CADERA</th>
+          <th>PECHO / BRAZO / MUSLO</th>
+          <th>OBSERVACIONES</th>
+          <th class="text-end">ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${historialRegistros}">
+          <td>
+            <strong th:text="${r.fechaRegistro}">2026-11-26</strong>
+            <div class="evo-trace" th:if="${r.fechaCorreccion != null}" th:text="${'Corregido: ' + r.motivoCorreccion}">Corregido</div>
+          </td>
+          <td><span class="status-badge" th:text="${r.tipoControl}">TRIMESTRAL</span></td>
+          <td th:text="${r.pesoKg != null ? r.pesoKg + ' kg' : '—'}">—</td>
+          <td th:text="${(r.cinturaCm != null ? r.cinturaCm + ' cm' : '—') + ' / ' + (r.caderaCm != null ? r.caderaCm + ' cm' : '—')}">—</td>
+          <td th:text="${(r.pechoCm != null ? r.pechoCm : '—') + ' / ' + (r.brazoCm != null ? r.brazoCm : '—') + ' / ' + (r.musloCm != null ? r.musloCm : '—')}">—</td>
+          <td>
+            <div th:if="${r.observaciones != null}" th:text="${r.observaciones}">—</div>
+            <div class="evo-trainer-note" th:if="${r.observacionEntrenador != null}">
+              <strong>Entrenador:</strong> <span th:text="${r.observacionEntrenador}">Nota</span>
+            </div>
+          </td>
+          <td class="actions">
+            <a class="table-link" th:href="@{/mi/evolucion/medidas/editar/{id}(id=${r.id})}">Corregir ↗</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(historialRegistros)}">
+          <td colspan="7" class="empty-state">Todavía no has registrado controles corporales.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Control de sesiones de entrenamiento y rendimiento por ejercicio -->
+<section class="panel evo-panel" id="entrenamientos">
+  <div class="panel-heading">
+    <span class="form-icon">⚡</span>
+    <div>
+      <h2>Control de entrenamientos y cargas</h2>
+      <p>Registra sesiones completadas y la carga levantada en tus ejercicios (independiente de tu peso corporal).</p>
+    </div>
+  </div>
+
+  <div class="form-body" th:if="${not #lists.isEmpty(asignaciones)}">
+    <form th:action="@{/mi/evolucion/sesiones}" th:object="${sesionForm}" method="post" novalidate>
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <div class="form-grid">
+        <div class="field">
+          <label for="asignacionRutinaId">Rutina asignada <span class="req">*</span></label>
+          <select id="asignacionRutinaId" class="prime-input" th:field="*{asignacionRutinaId}" required>
+            <option th:each="a : ${asignaciones}" th:value="${a.id}" th:text="${a.rutina.nombre + ' (' + a.rutina.entrenador.nombreCompleto + ')'}">Rutina</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fechaRealizacion">Fecha de entrenamiento <span class="req">*</span></label>
+          <input class="prime-input" type="date" id="fechaRealizacion" th:field="*{fechaRealizacion}" required/>
+        </div>
+        <div class="field">
+          <label for="estadoSesion">Estado de la sesión <span class="req">*</span></label>
+          <select id="estadoSesion" class="prime-input" th:field="*{estado}">
+            <option value="COMPLETADA">Completada</option>
+            <option value="PARCIAL">Parcial</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="obsSesion">Notas de la sesión</label>
+          <input class="prime-input" type="text" id="obsSesion" th:field="*{observaciones}" placeholder="Ej. Buena técnica y ritmo estable"/>
+        </div>
+
+        <div class="field">
+          <label for="ejercicioRutinaId">Ejercicio destacado (opcional)</label>
+          <select id="ejercicioRutinaId" class="prime-input" th:field="*{ejercicioRutinaId}">
+            <option value="">— Selecciona un ejercicio de tu rutina —</option>
+            <option th:each="ej : ${ejerciciosDisponibles}" th:value="${ej.id}" th:text="${ej.nombreEjercicio}">Ejercicio</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="seriesRealizadas">Series realizadas</label>
+          <input class="prime-input" type="number" min="1" id="seriesRealizadas" th:field="*{seriesRealizadas}" placeholder="Ej. 4"/>
+        </div>
+        <div class="field">
+          <label for="repeticionesRealizadas">Repeticiones realizadas</label>
+          <input class="prime-input" type="number" min="1" id="repeticionesRealizadas" th:field="*{repeticionesRealizadas}" placeholder="Ej. 10"/>
+        </div>
+        <div class="field">
+          <label for="cargaKg">Carga utilizada en el ejercicio (kg)</label>
+          <input class="prime-input" type="number" step="0.5" min="0" id="cargaKg" th:field="*{cargaKg}" placeholder="Peso levantado en kg (no peso corporal)"/>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn-gold" type="submit">Marcar sesión registrada <span>↗</span></button>
+      </div>
+    </form>
+  </div>
+
+  <div class="form-body" th:if="${#lists.isEmpty(asignaciones)}">
+    <p class="text-muted-prime">Aún no tienes una rutina asignada para registrar sesiones. Cuando tu entrenador te asigne una, aparecerá aquí.</p>
+  </div>
+
+  <!-- Historial de sesiones y rendimiento -->
+  <div class="table-responsive" style="border-top:1px solid #2d2f2e">
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>FECHA</th>
+          <th>RUTINA</th>
+          <th>ESTADO</th>
+          <th>OBSERVACIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${sesiones}">
+          <td th:text="${s.fechaRealizacion}">2026-11-26</td>
+          <td th:text="${s.asignacionRutina.rutina.nombre}">Fuerza Total</td>
+          <td><span class="status-badge" th:text="${s.estado}">COMPLETADA</span></td>
+          <td th:text="${s.observaciones != null ? s.observaciones : '—'}">—</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(sesiones)}">
+          <td colspan="4" class="empty-state">Aún no has registrado sesiones de entrenamiento.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-responsive" style="border-top:1px solid #2d2f2e" th:if="${not #lists.isEmpty(rendimientos)}">
+    <div style="padding:16px 20px 6px"><strong class="kicker" style="margin:0"><span class="gold-line"></span> COMPARATIVA DE RENDIMIENTO EN EJERCICIOS (CARGA LEVANTADA)</strong></div>
+    <table class="prime-table">
+      <thead>
+        <tr>
+          <th>FECHA</th>
+          <th>EJERCICIO</th>
+          <th>SERIES × REPS</th>
+          <th>CARGA UTILIZADA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="ren : ${rendimientos}">
+          <td th:text="${ren.sesion.fechaRealizacion}">2026-11-26</td>
+          <td th:text="${ren.nombreEjercicio}">Sentadilla</td>
+          <td th:text="${ren.seriesRealizadas + ' × ' + ren.repeticionesRealizadas}">4 × 10</td>
+          <td><strong style="color:var(--gold-bright)" th:text="${ren.cargaKg != null ? ren.cargaKg + ' kg' : 'Peso corporal'}">45 kg</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+(() => {
+  const fechasPeso = /*[[${fechasPeso}]]*/ [];
+  const valoresPeso = /*[[${valoresPeso}]]*/ [];
+  const fechasMedidas = /*[[${fechasMedidas}]]*/ [];
+  const serieCintura = /*[[${serieCintura}]]*/ [];
+  const serieCadera = /*[[${serieCadera}]]*/ [];
+  const seriePecho = /*[[${seriePecho}]]*/ [];
+  const serieBrazo = /*[[${serieBrazo}]]*/ [];
+  const serieMuslo = /*[[${serieMuslo}]]*/ [];
+
+  const gridColor = 'rgba(255,255,255,0.08)';
+  const tickColor = '#9a9d9f';
+
+  const ctxPeso = document.getElementById('chartPeso');
+  if (ctxPeso && fechasPeso.length > 0) {
+    new Chart(ctxPeso, {
+      type: 'line',
+      data: {
+        labels: fechasPeso,
+        datasets: [{
+          label: 'Peso corporal (kg)',
+          data: valoresPeso,
+          borderColor: '#d6ad59',
+          backgroundColor: 'rgba(214,173,89,0.16)',
+          pointBackgroundColor: '#f6cf7b',
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#e5e5e0' } } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+          y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+
+  const ctxMedidas = document.getElementById('chartMedidas');
+  if (ctxMedidas && fechasMedidas.length > 0) {
+    const datasets = [
+      { label: 'Cintura (cm)', data: serieCintura, borderColor: '#d6ad59', tension: 0.3, spanGaps: true },
+      { label: 'Cadera (cm)', data: serieCadera, borderColor: '#7eb8da', tension: 0.3, spanGaps: true },
+      { label: 'Pecho (cm)', data: seriePecho, borderColor: '#a9cf87', tension: 0.3, spanGaps: true },
+      { label: 'Brazo (cm)', data: serieBrazo, borderColor: '#e29578', tension: 0.3, spanGaps: true },
+      { label: 'Muslo (cm)', data: serieMuslo, borderColor: '#c7a0e8', tension: 0.3, spanGaps: true }
+    ].filter(ds => ds.data.some(v => v !== null));
+
+    new Chart(ctxMedidas, {
+      type: 'line',
+      data: { labels: fechasMedidas, datasets },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#e5e5e0' } } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+          y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+})();
+</script>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

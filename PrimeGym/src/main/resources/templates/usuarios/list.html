@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Usuarios y roles | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+<div class="page-heading"><div><h1>Usuarios y roles</h1><p>Permisos de administrador, recepcionista, entrenador y socio.</p></div><div class="page-action"><a class="btn-gold" href="/usuarios/nuevo" th:href="@{/usuarios/nuevo}">+ Crear usuario <span>↗</span></a></div></div>
+<div class="flash success" th:if="${ok}"><span>✓</span><span th:text="${ok}">Operación realizada</span></div>
+<div class="flash danger" th:if="${error}"><span>!</span><span th:text="${error}">Error</span></div>
+<section class="panel"><div class="table-responsive"><table class="prime-table"><thead><tr><th scope="col">CUENTA</th><th scope="col">ROL</th><th scope="col">SOCIO / ENTRENADOR</th><th scope="col">ESTADO</th><th scope="col" class="text-end">ACCIONES</th></tr></thead><tbody>
+<tr th:each="u : ${usuarios}"><td><span th:text="${u.username}">—</span></td><td><span class="status-badge" th:text="${u.rol}">ACTIVO</span></td><td><span th:text="${u.socio != null ? u.socio.nombres + ' ' + u.socio.apellidos : (u.entrenador != null ? u.entrenador.nombres + ' ' + u.entrenador.apellidos : '—')}">—</span></td><td><span class="status-badge" th:text="${u.enabled ? 'HABILITADO' : 'BLOQUEADO'}">ACTIVO</span></td><td class="actions"><a class="table-link" th:href="@{/usuarios/editar/{id}(id=${u.id})}">Editar ↗</a> <form class="inline-form" method="post" th:action="@{/usuarios/estado/{id}(id=${u.id})}" data-confirm="¿Cambiar acceso de este usuario?"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><button class="mini-btn" type="submit" th:text="${u.enabled ? 'Bloquear' : 'Habilitar'}">Bloquear</button></form> <form class="inline-form" method="post" th:action="@{/usuarios/eliminar/{id}(id=${u.id})}" data-confirm="¿Eliminar permanentemente este usuario? Esta acción no se puede deshacer."><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><button class="mini-btn danger-text" type="submit">Eliminar</button></form></td></tr><tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="5" class="empty-state">No hay registros todavía. Crea el primero para empezar.</td></tr>
+</tbody></table></div></section>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

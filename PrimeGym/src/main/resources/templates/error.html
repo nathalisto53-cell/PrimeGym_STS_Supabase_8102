@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: cabecera('Error | PrimeGym')}"></head>
+<body class="login-page" style="display:grid;place-items:center;padding:30px">
+<main class="login-card" style="text-align:center">
+<img th:src="@{/img/primegym-logo.svg}" src="/img/primegym-logo.svg" alt="PrimeGym" style="width:min(100%,360px);margin-bottom:26px"/>
+<h2 style="font:900 96px var(--display);color:var(--gold);margin:0" th:text="${status != null ? status : 'Error'}">500</h2>
+<p style="margin:10px 0 26px">No pudimos completar la operación. Vuelve al panel e inténtalo de nuevo; si el problema continúa, avisa al administrador.</p>
+<a class="btn-gold" th:href="@{/dashboard}" href="/dashboard">Volver al panel <span>↗</span></a>
+</main>
+</body></html>

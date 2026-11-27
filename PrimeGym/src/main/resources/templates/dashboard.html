@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: cabecera('Panel principal | PrimeGym')}"></head>
+
+<body>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: menu}"></aside>
+    <div class="main-side">
+      <header th:replace="~{fragments/layout :: barra}"></header>
+      <main class="content">
+        <div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+        <div class="page-heading">
+          <div>
+            <h1>Panel principal</h1>
+            <p>Tu centro de operaciones. Los módulos e indicadores se adaptan a tu perfil.</p>
+          </div>
+          <!-- Filtro de periodo por formulario GET (solo ADMINISTRADOR, sin REST) -->
+          <div class="page-action" sec:authorize="hasRole('ADMINISTRADOR')">
+            <form method="get" th:action="@{/dashboard}" class="dash-filter-form">
+              <label for="periodo" class="dash-filter-label">Período:</label>
+              <select id="periodo" name="periodo" class="prime-input dash-filter-select" onchange="this.form.submit()">
+                <option value="30d" th:selected="${periodo == '30d'}">Últimos 30 días</option>
+                <option value="3m" th:selected="${periodo == '3m'}">Últimos 3 meses</option>
+                <option value="6m" th:selected="${periodo == '6m'}">Últimos 6 meses</option>
+                <option value="12m" th:selected="${periodo == '12m'}">Últimos 12 meses</option>
+              </select>
+              <button type="submit" class="btn-gold btn-sm-prime">Aplicar</button>
+            </form>
+          </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+        <section class="hero">
+          <div>
+            <div class="hero-eyebrow">◈ ESTÁS EN PRIMEGYM</div>
+            <h2>EL CONTROL<br /><em>ES TUYO.</em></h2>
+            <p>Gestiona cada detalle del gimnasio con precisión. Un sistema diseñado para avanzar.</p>
+          </div>
+          <img class="hero-mark" th:src="@{/img/primegym-mark.svg}" alt="Emblema PrimeGym" />
+        </section>
+
+        <!-- ==================== DASHBOARD ADMINISTRATIVO (RF21) ==================== -->
+        <div sec:authorize="hasRole('ADMINISTRADOR')">
+          <div class="dash-period-banner">
+            <span><strong>Período analizado:</strong> <span th:text="${periodoEtiqueta}">Últimos 6 meses</span> (<span
+                th:text="${fechaDesde}">—</span> al <span th:text="${fechaHasta}">—</span>)</span>
+            <span class="dash-period-note">Datos en tiempo real desde Supabase PostgreSQL</span>
+          </div>
+
+          <!-- Indicadores principales (distinguiendo Usuarios del sistema vs Socios del gimnasio) -->
+          <section class="stats dash-kpi-grid">
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">✦</span> Usuarios del sistema</div>
+              <strong th:text="${totalUsuarios}">0</strong>
+              <div class="foot"
+                th:text="${'Adm ' + usuariosAdmin + ' · Rec ' + usuariosRecep + ' · Ent ' + usuariosEntrenador + ' · Soc ' + usuariosSocio}">
+                Por rol</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">♟</span> Socios registrados</div>
+              <strong th:text="${totalSociosRegistrados}">0</strong>
+              <div class="foot" th:text="${'Activos: ' + totalSocios + ' · Inactivos: ' + sociosInactivos}">Activos /
+                Inactivos</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">+</span> Nuevos socios (mes)</div>
+              <strong th:text="${nuevosSociosMes}">0</strong>
+              <div class="foot">Altas del mes actual</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">◈</span> Membresías vigentes</div>
+              <strong th:text="${vigentes}">0</strong>
+              <div class="foot"
+                th:text="${'Vencidas: ' + membresiasVencidas + ' · Canceladas: ' + membresiasCanceladas}">Estado general
+              </div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">!</span> Membresías vencidas</div>
+              <strong th:text="${membresiasVencidas}">0</strong>
+              <div class="foot">Pendientes de renovación</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">♜</span> Entrenadores</div>
+              <strong th:text="${totalEntrenadores}">0</strong>
+              <div class="foot" th:text="${'Activos: ' + entrenadoresActivos}">Equipo técnico</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">✓</span> Asistencias hoy</div>
+              <strong th:text="${asistenciasHoy}">0</strong>
+              <div class="foot" th:text="${'En período: ' + asistenciasPeriodo + ' ingresos'}">Jornada actual</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">◉</span> Pagos del mes</div>
+              <strong th:text="${'$' + #numbers.formatDecimal(pagosMesMonto, 1, 'POINT', 0, 'COMMA')}">$0</strong>
+              <div class="foot" th:text="${pagosMesCantidad + ' pago(s) registrado(s) este mes'}">Movimientos
+                registrados</div>
+            </div>
+          </section>
+
+          <!-- Alertas administrativas basadas unicamente en registros reales -->
+          <section class="panel dash-alerts-panel">
+            <div class="panel-heading">
+              <span class="form-icon">!</span>
+              <div>
+                <h2>Alertas administrativas</h2>
+                <p>Situaciones detectadas directamente en los registros actuales de Supabase.</p>
+              </div>
+            </div>
+            <div class="dash-alerts-grid">
+              <a class="dash-alert-card" th:classappend="${alertaPorVencer > 0} ? ' warn' : ' ok'"
+                th:href="@{/membresias}">
+                <span class="dash-alert-num" th:text="${alertaPorVencer}">0</span>
+                <div>
+                  <strong>Por vencer en 7 días</strong>
+                  <small>Membresías activas con vencimiento próximo.</small>
+                </div>
+              </a>
+              <a class="dash-alert-card" th:classappend="${alertaVencidas > 0} ? ' danger' : ' ok'"
+                th:href="@{/membresias}">
+                <span class="dash-alert-num" th:text="${alertaVencidas}">0</span>
+                <div>
+                  <strong>Membresías vencidas</strong>
+                  <small>Afiliaciones cuya fecha límite ya pasó.</small>
+                </div>
+              </a>
+              <a class="dash-alert-card" th:classappend="${alertaSinMembresia > 0} ? ' warn' : ' ok'"
+                th:href="@{/socios}">
+                <span class="dash-alert-num" th:text="${alertaSinMembresia}">0</span>
+                <div>
+                  <strong>Socios sin membresía vigente</strong>
+                  <small>Socios activos registrados sin afiliación vigente hoy.</small>
+                </div>
+              </a>
+              <a class="dash-alert-card warn" th:if="${alertaPlanesInactivos > 0}" th:href="@{/planes}">
+                <span class="dash-alert-num" th:text="${alertaPlanesInactivos}">0</span>
+                <div>
+                  <strong>Planes inactivos</strong>
+                  <small>Planes deshabilitados actualmente en catálogo.</small>
+                </div>
+              </a>
+            </div>
+          </section>
+
+          <!-- 6 Graficas administrativas (2 por fila en escritorio) -->
+          <h3 class="section-head">INDICADORES VISUALES DEL GIMNASIO</h3>
+          <section class="evo-charts-grid">
+            <!-- Grafica 1 -->
+            <div class="panel evo-chart-card">
+              <div class="panel-heading">
+                <span class="form-icon">♟</span>
+                <div>
+                  <h2>Crecimiento mensual de socios</h2>
+                  <p>Cantidad de nuevos socios registrados por mes.</p>
+                </div>
+              </div>
+              <div class="evo-chart-body"><canvas id="chartSociosMes"></canvas></div>
+            </div>
+
+            <!-- Grafica 2 -->
+            <div class="panel evo-chart-card">
+              <div class="panel-heading">
+                <span class="form-icon">◈</span>
+                <div>
+                  <h2>Estado de las membresías</h2>
+                  <p>Distribución entre vigentes, vencidas y canceladas.</p>
+                </div>
+              </div>
+              <div class="evo-chart-body dash-doughnut-wrap"><canvas id="chartMembresiasEstado"></canvas></div>
+            </div>
+
+            <!-- Grafica 3 -->
+            <div class="panel evo-chart-card">
+              <div class="panel-heading">
+                <span class="form-icon">✦</span>
+                <div>
+                  <h2>Usuarios del sistema por rol</h2>
+                  <p>Cuentas creadas por perfil de acceso (separado de socios).</p>
+                </div>
+              </div>
+              <div class="evo-chart-body"><canvas id="chartUsuariosRol"></canvas></div>
+            </div>
+
+            <!-- Grafica 4 -->
+            <div class="panel evo-chart-card">
+              <div class="panel-heading">
+                <span class="form-icon">✓</span>
+                <div>
+                  <h2>Asistencia al gimnasio</h2>
+                  <p
+                    th:text="${periodo == '30d' ? 'Ingresos registrados por día (últimos 30 días).' : 'Ingresos registrados por mes en el período.'}">
+                    Ingresos registrados.</p>
+                </div>
+              </div>
+              <div class="evo-chart-body"><canvas id="chartAsistencias"></canvas></div>
+            </div>
+
+            <!-- Grafica 5 -->
+            <div class="panel evo-chart-card">
+              <div class="panel-heading">
+                <span class="form-icon">◉</span>
+                <div>
+                  <h2>Pagos registrados por mes (COP)</h2>
+                  <p>Suma de pagos registrados en el sistema (no equivale a conciliación bancaria).</p>
+                </div>
+              </div>
+              <div class="evo-chart-body"><canvas id="chartPagosMes"></canvas></div>
+            </div>
+
+            <!-- Grafica 6 -->
+            <div class="panel evo-chart-card">
+              <div class="panel-heading">
+                <span class="form-icon">◇</span>
+                <div>
+                  <h2>Planes más contratados</h2>
+                  <p>Membresías iniciadas por plan en el período seleccionado.</p>
+                </div>
+              </div>
+              <div class="evo-chart-body">
+                <canvas id="chartPlanes" th:if="${not #lists.isEmpty(labelsPlanes)}"></canvas>
+                <p class="empty-state" th:if="${#lists.isEmpty(labelsPlanes)}">Sin membresías registradas en este
+                  período.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== SECCIONES DE OTROS ROLES (CONSERVADAS) ==================== -->
+        <section class="detail-card" sec:authorize="hasRole('ENTRENADOR')" style="margin-top:22px">
+          <h3>Zona del entrenador</h3>
+          <p>Rutinas creadas en tu cuenta: <b th:text="${totalRutinas}">0</b>. Únicamente puedes administrar las de tu
+            perfil y consultar el progreso de tus socios autorizados.</p>
+        </section>
+
+        <section class="detail-card" sec:authorize="hasRole('SOCIO')" style="margin-top:22px">
+          <h3>Tu estado de membresía</h3>
+          <p th:if="${miMembresia == null}">No tienes una membresía asociada todavía.</p>
+          <div th:if="${miMembresia != null}" class="detail-meta">
+            <span th:text="${miMembresia.plan.nombre}">Plan</span>
+            <span th:text="${miMembresia.estadoCalculado}">Estado</span>
+            <span th:text="${'Vence: ' + miMembresia.fechaVencimiento}">Vence</span>
+          </div>
+        </section>
+
+        <h3 class="section-head">ACCESOS RÁPIDOS</h3>
+        <section class="tiles">
+          <a class="tile" th:href="@{/socios}" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+            <div class="glyph">♟</div>
+            <h3>Socios</h3>
+            <p>Registro, datos y estado de los miembros.</p><span class="go">Abrir módulo ↗</span>
+          </a>
+          <a class="tile" th:href="@{/membresias}" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+            <div class="glyph">◈</div>
+            <h3>Membresías</h3>
+            <p>Vigencias, planes e historial de afiliación.</p><span class="go">Abrir módulo ↗</span>
+          </a>
+          <a class="tile" th:href="@{/pagos}" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+            <div class="glyph">◎</div>
+            <h3>Pagos</h3>
+            <p>Movimientos con trazabilidad financiera.</p><span class="go">Abrir módulo ↗</span>
+          </a>
+          <a class="tile" th:href="@{/usuarios}" sec:authorize="hasRole('ADMINISTRADOR')">
+            <div class="glyph">✦</div>
+            <h3>Usuarios</h3>
+            <p>Accesos protegidos para los cuatro roles.</p><span class="go">Configurar accesos ↗</span>
+          </a>
+          <a class="tile" th:href="@{/planes}" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+            <div class="glyph">◇</div>
+            <h3>Planes</h3>
+            <p>Precios, condiciones y duración.</p><span class="go">Ver planes ↗</span>
+          </a>
+          <a class="tile" th:href="@{/rutinas}" sec:authorize="hasRole('ENTRENADOR')">
+            <div class="glyph">⚡</div>
+            <h3>Rutinas</h3>
+            <p>Diseña entrenamientos con biblioteca visual y asígnalos.</p><span class="go">Gestionar rutinas ↗</span>
+          </a>
+          <a class="tile" th:href="@{/progreso}" sec:authorize="hasRole('ENTRENADOR')">
+            <div class="glyph">◎</div>
+            <h3>Progreso de socios</h3>
+            <p>Consulta evolución física y sesiones autorizadas.</p><span class="go">Ver progreso ↗</span>
+          </a>
+          <a class="tile" th:href="@{/mi/membresia}" sec:authorize="hasRole('SOCIO')">
+            <div class="glyph">◈</div>
+            <h3>Mi membresía</h3>
+            <p>Revisa tus fechas, tu plan y su vigencia.</p><span class="go">Consultar ↗</span>
+          </a>
+          <a class="tile" th:href="@{/mi/rutinas}" sec:authorize="hasRole('SOCIO')">
+            <div class="glyph">⚡</div>
+            <h3>Mis rutinas</h3>
+            <p>Consulta tus ejercicios con imágenes e instrucciones.</p><span class="go">Ver entrenamientos ↗</span>
+          </a>
+          <a class="tile" th:href="@{/mi/evolucion}" sec:authorize="hasRole('SOCIO')">
+            <div class="glyph">◎</div>
+            <h3>Mi evolución</h3>
+            <p>Objetivos, controles trimestrales, gráficas y sesiones.</p><span class="go">Abrir seguimiento ↗</span>
+          </a>
+          <a class="tile" th:href="@{/asistencias}" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+            <div class="glyph">✓</div>
+            <h3>Asistencias</h3>
+            <p>Entradas diarias y consulta por periodo.</p><span class="go">Abrir módulo ↗</span>
+          </a>
+          <a class="tile" th:href="@{/entrenadores}" sec:authorize="hasRole('ADMINISTRADOR')">
+            <div class="glyph">♜</div>
+            <h3>Entrenadores</h3>
+            <p>Personal del gimnasio y sus especialidades.</p><span class="go">Abrir módulo ↗</span>
+          </a>
+          <a class="tile" th:href="@{/socios}" sec:authorize="hasRole('ENTRENADOR')">
+            <div class="glyph">♟</div>
+            <h3>Socios asignados</h3>
+            <p>Los socios que tienen una de tus rutinas.</p><span class="go">Consultar ↗</span>
+          </a>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts Chart.js exclusivos para ADMINISTRADOR (datos desde Model, cero REST) -->
+  <script sec:authorize="hasRole('ADMINISTRADOR')"
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script sec:authorize="hasRole('ADMINISTRADOR')" th:inline="javascript">
+    (() => {
+      const labelsMeses = /*[[${labelsMeses}]]*/[];
+      const datosSociosMes = /*[[${datosSociosMes}]]*/[];
+      const datosPagosMes = /*[[${datosPagosMes}]]*/[];
+      const datosMembresiasEstado = /*[[${datosMembresiasEstado}]]*/[0, 0, 0];
+      const datosUsuariosRol = /*[[${datosUsuariosRol}]]*/[0, 0, 0, 0];
+      const labelsAsistencia = /*[[${labelsAsistencia}]]*/[];
+      const datosAsistencia = /*[[${datosAsistencia}]]*/[];
+      const labelsPlanes = /*[[${labelsPlanes}]]*/[];
+      const datosPlanes = /*[[${datosPlanes}]]*/[];
+
+      const grid = 'rgba(255,255,255,0.08)';
+      const tick = '#9a9d9f';
+      const baseScales = {
+        x: { ticks: { color: tick }, grid: { color: grid } },
+        y: { beginAtZero: true, ticks: { color: tick, precision: 0 }, grid: { color: grid } }
+      };
+
+      // 1. Crecimiento mensual de socios
+      new Chart(document.getElementById('chartSociosMes'), {
+        type: 'bar',
+        data: {
+          labels: labelsMeses,
+          datasets: [{ label: 'Socios nuevos', data: datosSociosMes, backgroundColor: '#d6ad59', borderRadius: 5 }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: { color: '#e5e5e0' } } }, scales: baseScales }
+      });
+
+      // 2. Estado de las membresias
+      new Chart(document.getElementById('chartMembresiasEstado'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Vigentes', 'Vencidas', 'Canceladas'],
+          datasets: [{ data: datosMembresiasEstado, backgroundColor: ['#a9cf87', '#d6ad59', '#c96f6b'], borderColor: '#141617', borderWidth: 2 }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#e5e5e0', padding: 14 } } } }
+      });
+
+      // 3. Usuarios por rol
+      new Chart(document.getElementById('chartUsuariosRol'), {
+        type: 'bar',
+        data: {
+          labels: ['Administrador', 'Recepcionista', 'Entrenador', 'Socio'],
+          datasets: [{ label: 'Cuentas por rol', data: datosUsuariosRol, backgroundColor: ['#f6cf7b', '#7eb8da', '#a9cf87', '#c7a0e8'], borderRadius: 5 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: baseScales }
+      });
+
+      // 4. Asistencias
+      new Chart(document.getElementById('chartAsistencias'), {
+        type: 'line',
+        data: {
+          labels: labelsAsistencia,
+          datasets: [{ label: 'Ingresos registrados', data: datosAsistencia, borderColor: '#f6cf7b', backgroundColor: 'rgba(246,207,123,0.16)', tension: 0.3, fill: true }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: { color: '#e5e5e0' } } }, scales: baseScales }
+      });
+
+      // 5. Pagos registrados por mes (COP)
+      new Chart(document.getElementById('chartPagosMes'), {
+        type: 'bar',
+        data: {
+          labels: labelsMeses,
+          datasets: [{ label: 'Pagos registrados (COP)', data: datosPagosMes, backgroundColor: '#c39c50', borderRadius: 5 }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: '#e5e5e0' } } },
+          scales: {
+            x: { ticks: { color: tick }, grid: { color: grid } },
+            y: { beginAtZero: true, ticks: { color: tick, callback: v => '$' + Number(v).toLocaleString('es-CO') }, grid: { color: grid } }
+          }
+        }
+      });
+
+      // 6. Planes mas contratados
+      const ctxPlanes = document.getElementById('chartPlanes');
+      if (ctxPlanes && labelsPlanes.length > 0) {
+        new Chart(ctxPlanes, {
+          type: 'bar',
+          data: {
+            labels: labelsPlanes,
+            datasets: [{ label: 'Membresías contratadas', data: datosPlanes, backgroundColor: '#d6ad59', borderRadius: 5 }]
+          },
+          options: { indexAxis: 'y', responsive: true, plugins: { legend: { labels: { color: '#e5e5e0' } } }, scales: baseScales }
+        });
+      }
+    })();
+  </script>
+  <script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body>
+
+</html>

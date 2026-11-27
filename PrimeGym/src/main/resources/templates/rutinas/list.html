@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Mis rutinas | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> ENTRENAMIENTO / PRIMEGYM</div>
+<div class="page-heading">
+  <div>
+    <h1>Mis rutinas</h1>
+    <p>Administra tus programas de entrenamiento, selecciona ejercicios de la biblioteca y asígnalos a tus socios.</p>
+  </div>
+  <div class="page-action">
+    <a class="btn-gold" href="/rutinas/nueva" th:href="@{/rutinas/nueva}">+ Crear rutina <span>↗</span></a>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<!-- Tarjetas visuales de rutinas del entrenador -->
+<section class="routine-list-grid" th:if="${not #lists.isEmpty(rutinas)}">
+  <article class="routine-overview-card" th:each="r : ${rutinas}" th:with="listaEj=${ejerciciosPorRutina[r.id]}">
+    <div class="routine-overview-head">
+      <div>
+        <span class="status-badge" th:text="${r.activo ? 'ACTIVA' : 'INACTIVA'}">ACTIVA</span>
+        <span class="routine-count-pill" th:text="${#lists.size(listaEj) + ' ejercicios'}">0 ejercicios</span>
+      </div>
+      <small class="routine-date" th:text="${'Creada: ' + r.fechaCreacion}">2026-11-26</small>
+    </div>
+
+    <h3 th:text="${r.nombre}">Fuerza Total</h3>
+    <p class="routine-desc" th:text="${r.descripcion != null and !#strings.isEmpty(r.descripcion) ? r.descripcion : 'Sin descripción registrada.'}">Descripción</p>
+
+    <div class="routine-thumbs" th:if="${not #lists.isEmpty(listaEj)}">
+      <div class="routine-thumb-item" th:each="e, st : ${listaEj}" th:if="${st.index < 4}">
+        <img th:if="${e.imagenUrlEfectiva != null}" th:src="@{${e.imagenUrlEfectiva}}" th:alt="${e.nombreEjercicio}" loading="lazy"/>
+        <div class="routine-thumb-fallback" th:if="${e.imagenUrlEfectiva == null}">⚡</div>
+        <span th:text="${e.nombreEjercicio}">Ejercicio</span>
+      </div>
+    </div>
+
+    <div class="routine-overview-foot">
+      <span class="routine-trainer-tag" th:text="${'Entrenador: ' + r.entrenador.nombreCompleto}">Entrenador</span>
+      <div class="routine-actions">
+        <a class="btn-outline btn-sm-prime" th:href="@{/rutinas/ejercicios/{id}(id=${r.id})}">Ejercicios ↗</a>
+        <a class="btn-gold btn-sm-prime" th:href="@{/rutinas/asignar/{id}(id=${r.id})}">Asignar <span>↗</span></a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<div class="detail-card" th:if="${#lists.isEmpty(rutinas)}">
+  <h3>Aún no tienes rutinas creadas</h3>
+  <p>Crea tu primera rutina y agrega ejercicios con fotografías desde la biblioteca de PrimeGym.</p>
+  <a class="btn-gold" style="margin-top:12px" th:href="@{/rutinas/nueva}">+ Crear primera rutina <span>↗</span></a>
+</div>
+
+<!-- Vista rapida de la biblioteca reutilizable de ejercicios -->
+<section class="library-section" th:if="${not #lists.isEmpty(biblioteca)}">
+  <div class="section-head">Biblioteca de ejercicios disponible (<span th:text="${#lists.size(biblioteca)}">8</span>)</div>
+  <p class="text-muted-prime">Ejercicios reutilizables listos para agregar a cualquiera de tus rutinas sin duplicarlos.</p>
+  <div class="exercise-cards-grid">
+    <article class="exercise-card" th:each="c : ${biblioteca}">
+      <div class="exercise-media">
+        <img th:if="${c.imagenUrl != null}" th:src="@{${c.imagenUrl}}" th:alt="${'Demostración de ' + c.nombre}" loading="lazy"/>
+        <div class="exercise-media-empty" th:if="${c.imagenUrl == null}"><span>⚡</span><small>Sin imagen</small></div>
+        <span class="exercise-muscle-badge" th:text="${c.grupoMuscular}">Grupo muscular</span>
+      </div>
+      <div class="exercise-body">
+        <h3 th:text="${c.nombre}">Ejercicio</h3>
+        <p class="exercise-instructions" th:if="${c.instrucciones != null}" th:text="${c.instrucciones}">Instrucciones</p>
+        <div class="exercise-pills">
+          <span>Descanso sugerido: <strong th:text="${c.descansoSugeridoSegundos + 's'}">60s</strong></span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

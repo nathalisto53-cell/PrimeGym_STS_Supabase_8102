@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Asistencias | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+<div class="page-heading"><div><h1>Asistencias</h1><p>Registra entradas y consulta por socio y periodo.</p></div><div class="page-action"><a class="btn-gold" href="/asistencias/nueva" th:href="@{/asistencias/nueva}">+ Nueva asistencia <span>↗</span></a></div></div>
+<div class="flash success" th:if="${ok}"><span>✓</span><span th:text="${ok}">Operación realizada</span></div>
+<div class="flash danger" th:if="${error}"><span>!</span><span th:text="${error}">Error</span></div>
+<form class="panel" method="get" th:action="@{/asistencias}" style="padding:18px 22px;margin-bottom:16px"><div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));align-items:end">
+<div class="field"><label for="socioId">Socio</label><select class="prime-input" id="socioId" name="socioId"><option value="">Todos los socios</option><option th:each="s : ${socios}" th:value="${s.id}" th:text="${s.nombres + ' ' + s.apellidos}" th:selected="${socioId != null and socioId == s.id}">Socio</option></select></div>
+<div class="field"><label for="desde">Desde</label><input class="prime-input" type="date" id="desde" name="desde" th:value="${desde}"/></div>
+<div class="field"><label for="hasta">Hasta</label><input class="prime-input" type="date" id="hasta" name="hasta" th:value="${hasta}"/></div>
+<div class="field"><button class="btn-gold" type="submit">Consultar <span>↗</span></button></div></div></form>
+<section class="panel"><div class="table-responsive"><table class="prime-table"><thead><tr><th scope="col">FECHA</th><th scope="col">SOCIO</th><th scope="col">HORA</th><th scope="col">OBSERVACIONES</th></tr></thead><tbody>
+<tr th:each="a : ${asistencias}"><td><span th:text="${a.fecha}">—</span></td><td><span th:text="${a.socio.nombres + ' ' + a.socio.apellidos}">—</span></td><td><span th:text="${a.fechaHora}">—</span></td><td><span th:text="${a.observacion}">—</span></td></tr><tr th:if="${#lists.isEmpty(asistencias)}"><td colspan="4" class="empty-state">No hay registros todavía. Crea el primero para empezar.</td></tr>
+</tbody></table></div></section>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

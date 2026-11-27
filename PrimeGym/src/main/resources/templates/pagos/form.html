@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Registrar pago | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+<div class="page-heading"><div><h1>Registrar pago</h1><p>Conserva la trazabilidad financiera de cada socio.</p></div><div class="page-action"></div></div>
+<div class="flash success" th:if="${ok}"><span>✓</span><span th:text="${ok}">Operación realizada</span></div>
+<div class="flash danger" th:if="${error}"><span>!</span><span th:text="${error}">Error</span></div>
+<section class="form-layout"><div class="panel form-panel"><div class="panel-heading"><span class="form-icon">✦</span><div><h2>Datos del movimiento</h2><p>Completa los datos y guarda para continuar.</p></div></div>
+<form th:action="@{/pagos/guardar}" th:object="${form}" method="post" class="form-body" novalidate>
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+<div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Revisa la información.</div>
+<div class="form-grid"><div class="field"><label for="socioId">Socio <span class="req">*</span></label>
+<select id="socioId" class="prime-input" th:field="*{socioId}" required><option value="">Seleccionar una opción</option>
+<option th:each="x : ${socios}" th:value="${x.id}" th:text="${x.nombres + ' ' + x.apellidos + ' · ' + x.numeroDocumento}">Opción</option></select>
+<small class="field-error" th:if="${#fields.hasErrors('socioId')}" th:errors="*{socioId}">Campo inválido</small></div><div class="field"><label for="membresiaId">Membresía asociada (opcional) </label>
+<select id="membresiaId" class="prime-input" th:field="*{membresiaId}" ><option value="">Seleccionar una opción</option>
+<option th:each="x : ${membresias}" th:value="${x.id}" th:text="${x.socio.nombres + ' ' + x.socio.apellidos + ' · ' + x.plan.nombre}">Opción</option></select>
+<small class="field-error" th:if="${#fields.hasErrors('membresiaId')}" th:errors="*{membresiaId}">Campo inválido</small></div><div class="field "><label for="importe">Importe (COP) <span class="req">*</span></label>
+<input class="prime-input" type="number" step="0.01" id="importe" th:field="*{importe}" placeholder="Importe (COP)" required/>
+<small class="field-error" th:if="${#fields.hasErrors('importe')}" th:errors="*{importe}">Campo inválido</small></div><div class="field "><label for="metodo">Método de pago <span class="req">*</span></label>
+<input class="prime-input" type="text" id="metodo" th:field="*{metodo}" placeholder="Método de pago" required/>
+<small class="field-error" th:if="${#fields.hasErrors('metodo')}" th:errors="*{metodo}">Campo inválido</small></div><div class="field "><label for="referencia">Referencia</label>
+<input class="prime-input" type="text" id="referencia" th:field="*{referencia}" placeholder="Referencia" />
+<small class="field-error" th:if="${#fields.hasErrors('referencia')}" th:errors="*{referencia}">Campo inválido</small></div><div class="field full"><label for="observacion">Observaciones</label><textarea class="prime-input" id="observacion" rows="3" th:field="*{observacion}"></textarea><small class="field-error" th:if="${#fields.hasErrors('observacion')}" th:errors="*{observacion}">Campo inválido</small></div></div>
+<div class="form-footer"><a class="btn-outline" href="javascript:history.back()">Cancelar</a><button class="btn-gold" type="submit">Guardar cambios <span>↗</span></button></div>
+</form></div><aside class="form-aside"><div class="aside-medal">PG<span>✦</span></div><p class="aside-eyebrow">EXCELENCIA EN CADA DETALLE</p><h3>BUILT<br/>TO <em>LEAD.</em></h3><p>Información organizada, accesos protegidos y operaciones en tiempo real.</p><div class="aside-footer">PRIMEGYM / WEB PLATFORM</div></aside></section>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

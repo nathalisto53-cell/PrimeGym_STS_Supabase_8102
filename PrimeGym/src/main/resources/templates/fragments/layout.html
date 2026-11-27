@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="cabecera(titulo)">
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0b0b0c"/>
+<title th:text="${titulo}">PrimeGym</title>
+<link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}" href="/img/favicon.svg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" th:href="@{/css/primegym.css}" href="/css/primegym.css"/>
+</head>
+<body>
+<aside th:fragment="menu" class="sidebar" id="sidebar">
+<a class="brand" th:href="@{/dashboard}" href="/dashboard"><img th:src="@{/img/primegym-mark.svg}" src="/img/primegym-mark.svg" class="brand-logo" alt="Emblema PrimeGym"/>
+<span class="brand-type"><strong>PRIME<span>GYM</span></strong><small>FITNESS MANAGEMENT</small></span></a>
+<div class="workspace-pill"><span class="live-dot"></span> SISTEMA OPERATIVO <span class="workspace-year">2026</span></div>
+<nav class="side-nav">
+<a href="/dashboard" th:href="@{/dashboard}" class="nav-item"><span>▦</span> Panel principal</a>
+<div class="nav-label" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">OPERACIÓN</div>
+<a href="/socios" th:href="@{/socios}" class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><span>♟</span> Socios</a>
+<a href="/planes" th:href="@{/planes}" class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><span>◇</span> Planes</a>
+<a href="/membresias" th:href="@{/membresias}" class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><span>◈</span> Membresías</a>
+<a href="/pagos" th:href="@{/pagos}" class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><span>◉</span> Pagos</a>
+<a href="/asistencias" th:href="@{/asistencias}" class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><span>✓</span> Asistencias</a>
+<div class="nav-label" sec:authorize="hasRole('ADMINISTRADOR')">ADMINISTRACIÓN</div>
+<a href="/entrenadores" th:href="@{/entrenadores}" class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')"><span>♜</span> Entrenadores</a>
+<a href="/usuarios" th:href="@{/usuarios}" class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')"><span>✦</span> Usuarios y roles</a>
+<div class="nav-label" sec:authorize="hasRole('ENTRENADOR')">ENTRENAMIENTO</div>
+<a href="/rutinas" th:href="@{/rutinas}" class="nav-item" sec:authorize="hasRole('ENTRENADOR')"><span>⚡</span> Mis rutinas</a>
+<a href="/socios" th:href="@{/socios}" class="nav-item" sec:authorize="hasRole('ENTRENADOR')"><span>♟</span> Socios asignados</a>
+<a href="/progreso" th:href="@{/progreso}" class="nav-item" sec:authorize="hasRole('ENTRENADOR')"><span>◎</span> Progreso de socios</a>
+<div class="nav-label" sec:authorize="hasRole('SOCIO')">MI ESPACIO</div>
+<a href="/mi/membresia" th:href="@{/mi/membresia}" class="nav-item" sec:authorize="hasRole('SOCIO')"><span>◈</span> Mi membresía</a>
+<a href="/mi/rutinas" th:href="@{/mi/rutinas}" class="nav-item" sec:authorize="hasRole('SOCIO')"><span>⚡</span> Mis rutinas</a>
+<a href="/mi/evolucion" th:href="@{/mi/evolucion}" class="nav-item" sec:authorize="hasRole('SOCIO')"><span>◎</span> Mi evolución</a></nav>
+<div class="side-bottom"><div class="side-quote">NO EXCUSES.<br/><b>JUST RESULTS.</b></div><p>PrimeGym · SDD académico</p></div>
+</aside>
+<header th:fragment="barra" class="topbar"><button class="menu-toggle" aria-label="Mostrar menú" type="button" onclick="document.getElementById('sidebar').classList.toggle('expanded')">☰</button><span class="top-caption">PRIMEGYM <span> / </span> SISTEMA DE GESTIÓN</span><div class="top-user"><span class="avatar">PG</span><span class="top-user-text"><strong sec:authentication="name">Usuario</strong><small th:text="${#authentication.authorities[0].authority.replace('ROLE_','')}">ROL</small></span><form th:action="@{/logout}" method="post" class="logout"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><button class="btn-logout" type="submit" title="Cerrar sesión">Salir ↗</button></form></div></header>
+<footer th:fragment="pie" class="content-footer"><span>© 2026 PRIMEGYM</span><span>JAVA 21 · SPRING MVC · SUPABASE POSTGRESQL</span></footer>
+<div th:fragment="mensajes"><div class="flash success" th:if="${ok}"><span>✓</span><span th:text="${ok}">Operación realizada</span></div>
+<div class="flash danger" th:if="${error}"><span>!</span><span th:text="${error}">Error</span></div></div>
+<div th:fragment="modalVideo">
+<div class="modal fade" id="videoEjercicioModal" tabindex="-1" aria-labelledby="videoEjercicioTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content prime-modal">
+      <div class="modal-header prime-modal-header">
+        <div>
+          <span class="kicker" style="margin-bottom:4px"><span class="gold-line"></span> DEMOSTRACIÓN EN VIDEO</span>
+          <h5 class="modal-title" id="videoEjercicioTitulo">Ejercicio</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body p-0 bg-black">
+        <video id="videoEjercicioPlayer" class="w-100 d-block" style="max-height:70vh" controls playsinline preload="metadata">
+          Tu navegador no soporta la reproducción de video HTML5.
+        </video>
+      </div>
+      <div class="modal-footer prime-modal-footer">
+        <span id="videoEjercicioGrupo" class="status-badge">TÉCNICA</span>
+        <button type="button" class="btn-outline" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+</body></html>
