@@ -4,6 +4,20 @@ Sistema web de gestión de gimnasio, según el documento *PrimeGym – Fases 3 y
 Java 21 · Spring Boot 3.5 · Spring MVC · Thymeleaf · Bootstrap 5 · Spring Data JPA · Spring Security · Supabase PostgreSQL.
 **Puerto: 8102** · Sin API REST · Sin MongoDB · Sin capa/clases `@Service` · Sin H2.
 
+## Capturas de la plataforma
+
+### Página de aterrizaje inicial
+![Página de aterrizaje PrimeGym](docs/capturas/01-landing.jpg)
+
+### Inicio de sesión
+![Inicio de sesión PrimeGym](docs/capturas/02-login.jpg)
+
+### Dashboard administrativo con alertas e indicadores
+![Dashboard administrativo PrimeGym](docs/capturas/03-dashboard-admin.png)
+
+### Panel del socio — Mis rutinas multimedia
+![Mis rutinas PrimeGym](docs/capturas/04-mis-rutinas.jpg)
+
 ## 1. Preparar la base de datos (una sola vez)
 En Supabase > SQL Editor del proyecto PrimeGym:
 1. Ejecuta `supabase/01_esquema.sql` (crea el esquema privado `primegym` con las 10 tablas).

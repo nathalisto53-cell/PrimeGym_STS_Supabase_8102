@@ -31,7 +31,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-            .requestMatchers("/", "/css/**", "/img/**", "/js/**", "/video/**", "/login", "/error", "/favicon.ico").permitAll()
+            .requestMatchers("/", "/css/**", "/img/**", "/js/**", "/video/**", "/login", "/acceso-denegado", "/error", "/favicon.ico").permitAll()
             .requestMatchers("/usuarios/**", "/entrenadores/**").hasRole("ADMINISTRADOR")
             .requestMatchers(HttpMethod.GET, "/planes").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
             .requestMatchers("/planes/**").hasRole("ADMINISTRADOR")
