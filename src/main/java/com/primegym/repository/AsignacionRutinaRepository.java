@@ -14,4 +14,6 @@ public interface AsignacionRutinaRepository extends JpaRepository<AsignacionRuti
     // RF05: socios con una rutina activa de este entrenador (los unicos que el entrenador puede consultar).
     @Query("select distinct a.socio from AsignacionRutina a where a.rutina.entrenador.id = :entrenadorId and a.activo = true order by a.socio.apellidos, a.socio.nombres")
     List<Socio> sociosAsignadosAlEntrenador(@Param("entrenadorId") Long entrenadorId);
+
+    void deleteBySocioId(Long socioId);
 }

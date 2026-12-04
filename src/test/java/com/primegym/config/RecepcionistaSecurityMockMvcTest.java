@@ -123,6 +123,8 @@ class RecepcionistaSecurityMockMvcTest {
         mvc.perform(post("/planes/guardar").with(csrf())).andExpect(status().isForbidden());
         mvc.perform(get("/socios/editar/10")).andExpect(status().isForbidden());
         mvc.perform(post("/socios/desactivar/10").with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post("/socios/activar/10").with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post("/socios/eliminar/10").with(csrf())).andExpect(status().isForbidden());
         mvc.perform(get("/membresias/editar/1")).andExpect(status().isForbidden());
         mvc.perform(get("/pagos/editar/1")).andExpect(status().isForbidden());
         mvc.perform(get("/asistencias/editar/1")).andExpect(status().isForbidden());

@@ -7,4 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface RendimientoEjercicioRepository extends JpaRepository<RendimientoEjercicio, Long> {
     List<RendimientoEjercicio> findBySesionIdOrderByIdAsc(Long sesionId);
     List<RendimientoEjercicio> findBySesionSocioIdOrderBySesionFechaRealizacionDescIdDesc(Long socioId);
+    void deleteBySesionSocioId(Long socioId);
 }

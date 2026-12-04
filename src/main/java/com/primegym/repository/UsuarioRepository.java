@@ -12,4 +12,5 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByEntrenadorId(Long entrenadorId);
     boolean existsByEntrenadorIdAndIdNot(Long entrenadorId, Long id);
     long countByRol(Rol rol);
+    void deleteBySocioId(Long socioId);
 }

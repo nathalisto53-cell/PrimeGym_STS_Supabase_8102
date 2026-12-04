@@ -7,7 +7,13 @@ import com.primegym.entity.Usuario;
 import com.primegym.form.SocioContactoForm;
 import com.primegym.form.SocioForm;
 import com.primegym.repository.AsignacionRutinaRepository;
+import com.primegym.repository.AsistenciaRepository;
 import com.primegym.repository.MembresiaRepository;
+import com.primegym.repository.ObjetivoFisicoRepository;
+import com.primegym.repository.PagoRepository;
+import com.primegym.repository.RegistroProgresoRepository;
+import com.primegym.repository.RendimientoEjercicioRepository;
+import com.primegym.repository.SesionEntrenamientoRepository;
 import com.primegym.repository.SocioRepository;
 import com.primegym.repository.UsuarioRepository;
 import jakarta.validation.Valid;
@@ -34,15 +40,30 @@ public class SocioController {
     private final UsuarioRepository usuarios;
     private final AsignacionRutinaRepository asignaciones;
     private final MembresiaRepository membresias;
+    private final PagoRepository pagos;
+    private final AsistenciaRepository asistencias;
+    private final ObjetivoFisicoRepository objetivos;
+    private final RegistroProgresoRepository registrosProgreso;
+    private final SesionEntrenamientoRepository sesiones;
+    private final RendimientoEjercicioRepository rendimientos;
     private final PasswordEncoder encoder;
 
     public SocioController(SocioRepository socios, UsuarioRepository usuarios,
         AsignacionRutinaRepository asignaciones, MembresiaRepository membresias,
+        PagoRepository pagos, AsistenciaRepository asistencias,
+        ObjetivoFisicoRepository objetivos, RegistroProgresoRepository registrosProgreso,
+        SesionEntrenamientoRepository sesiones, RendimientoEjercicioRepository rendimientos,
         PasswordEncoder encoder) {
         this.socios = socios;
         this.usuarios = usuarios;
         this.asignaciones = asignaciones;
         this.membresias = membresias;
+        this.pagos = pagos;
+        this.asistencias = asistencias;
+        this.objetivos = objetivos;
+        this.registrosProgreso = registrosProgreso;
+        this.sesiones = sesiones;
+        this.rendimientos = rendimientos;
         this.encoder = encoder;
     }
 
@@ -195,6 +216,33 @@ public class SocioController {
         s.setActivo(false);
         socios.save(s);
         redirect.addFlashAttribute("ok", "Socio desactivado, historial conservado.");
+        return "redirect:/socios";
+    }
+
+    @PostMapping("/activar/{id}")
+    public String activar(@PathVariable Long id, RedirectAttributes redirect) {
+        Socio s = socios.findById(id).orElseThrow(() -> new IllegalArgumentException("Socio inexistente"));
+        s.setActivo(true);
+        socios.save(s);
+        redirect.addFlashAttribute("ok", "Socio reactivado correctamente.");
+        return "redirect:/socios";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    @Transactional
+    public String eliminar(@PathVariable Long id, RedirectAttributes redirect) {
+        Socio s = socios.findById(id).orElseThrow(() -> new IllegalArgumentException("Socio inexistente"));
+        rendimientos.deleteBySesionSocioId(id);
+        sesiones.deleteBySocioId(id);
+        registrosProgreso.deleteBySocioId(id);
+        objetivos.deleteBySocioId(id);
+        asignaciones.deleteBySocioId(id);
+        asistencias.deleteBySocioId(id);
+        pagos.deleteBySocioId(id);
+        membresias.deleteBySocioId(id);
+        usuarios.deleteBySocioId(id);
+        socios.delete(s);
+        redirect.addFlashAttribute("ok", "Socio eliminado permanentemente.");
         return "redirect:/socios";
     }
 

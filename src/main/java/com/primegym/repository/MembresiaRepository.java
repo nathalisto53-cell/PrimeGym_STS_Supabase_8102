@@ -26,4 +26,6 @@ public interface MembresiaRepository extends JpaRepository<Membresia, Long> {
         + "and m.fechaInicio <= :fin and m.fechaVencimiento >= :inicio")
     boolean existsSolapamientoActivoExcluyendo(@Param("socioId") Long socioId, @Param("inicio") LocalDate inicio,
         @Param("fin") LocalDate fin, @Param("id") Long id);
+
+    void deleteBySocioId(Long socioId);
 }

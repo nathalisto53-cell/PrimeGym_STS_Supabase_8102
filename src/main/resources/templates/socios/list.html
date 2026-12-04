@@ -1,101 +1,80 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
 <head th:replace="~{fragments/layout :: cabecera('Socios | PrimeGym')}"></head>
-
 <body>
-  <div class="shell">
-    <aside th:replace="~{fragments/layout :: menu}"></aside>
-    <div class="main-side">
-      <header th:replace="~{fragments/layout :: barra}"></header>
-      <main class="content">
-        <div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
-                <div class="page-heading">
-                  <div>
-                    <h1>Socios</h1>
-                    <p sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">Registra, busca y consulta los
-                      miembros activos e históricos del gimnasio.</p>
-                    <p sec:authorize="hasRole('ENTRENADOR')">Socios que tienen una rutina activa asignada por ti.</p>
-                  </div>
-                  <div class="page-action" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                    <a class="btn-gold" href="/socios/nuevo" th:href="@{/socios/nuevo}">+ Nuevo socio <span>↗</span></a>
-                  </div>
-                </div>
-
-                <div th:replace="~{fragments/layout :: mensajes}"></div>
-
-                <!-- Buscador por nombre, apellido o documento (ADMINISTRADOR y RECEPCIONISTA) -->
-                <form class="panel" method="get" th:action="@{/socios}"
-                  sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"
-                  style="padding:18px 22px;margin-bottom:16px">
-                  <div class="form-grid"
-                    style="grid-template-columns:minmax(0,2.5fr) auto auto;align-items:end;gap:12px">
-                    <div class="field">
-                      <label for="q">Buscar socio por nombre, apellido o documento</label>
-                      <input class="prime-input" type="text" id="q" name="q" th:value="${q}"
-                        placeholder="Ej. Laura, Mendoza o 1000000001" />
-                    </div>
-                    <div class="field"><button class="btn-gold" type="submit">Buscar <span>↗</span></button></div>
-                    <div class="field" th:if="${q != null and !#strings.isEmpty(q)}"><a class="btn-outline"
-                        th:href="@{/socios}">Limpiar</a></div>
-                  </div>
-                </form>
-
-                <section class="panel">
-                  <div class="table-responsive">
-                    <table class="prime-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">SOCIO</th>
-                          <th scope="col">DOCUMENTO</th>
-                          <th scope="col">CONTACTO</th>
-                          <th scope="col" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">MEMBRESÍA</th>
-                          <th scope="col">ESTADO</th>
-                          <th scope="col" class="text-end" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                            ACCIONES</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr th:each="s : ${socios}">
-                          <td><strong th:text="${s.nombres + ' ' + s.apellidos}">—</strong></td>
-                          <td><span th:text="${s.tipoDocumento + ' · ' + s.numeroDocumento}">—</span></td>
-                          <td>
-                            <div th:text="${s.correo != null and !#strings.isEmpty(s.correo) ? s.correo : '—'}">—</div>
-                            <small style="color:#9a9d9f" th:if="${s.telefono != null and !#strings.isEmpty(s.telefono)}"
-                              th:text="${s.telefono}">—</small>
-                          </td>
-                          <td sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                            <span class="status-badge" th:text="${estadoMembresia[s.id]}">—</span>
-                          </td>
-                          <td><span class="status-badge" th:text="${s.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
-                          </td>
-                          <td class="actions" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                            <a class="table-link" th:href="@{/pagos(socioId=${s.id})}">Pagos</a>
-                            <a class="table-link" th:href="@{/asistencias(socioId=${s.id})}">Asistencias</a>
-                            <a class="table-link" sec:authorize="hasRole('RECEPCIONISTA')"
-                              th:href="@{/socios/contacto/{id}(id=${s.id})}">Contacto ↗</a>
-                            <a class="table-link" sec:authorize="hasRole('ADMINISTRADOR')"
-                              th:href="@{/socios/editar/{id}(id=${s.id})}">Editar ↗</a>
-                            <form class="inline-form" method="post" sec:authorize="hasRole('ADMINISTRADOR')"
-                              th:action="@{/socios/desactivar/{id}(id=${s.id})}"
-                              data-confirm="¿Desactivar este socio? Se conservará el historial." th:if="${s.activo}">
-                              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                              <button class="mini-btn" type="submit">Desactivar</button>
-                            </form>
-                          </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(socios)}">
-                          <td colspan="6" class="empty-state">No hay registros que coincidan con la búsqueda.</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-                <footer th:replace="~{fragments/layout :: pie}"></footer>
-      </main>
-    </div>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+<div class="page-heading">
+  <div>
+    <h1>Socios</h1>
+    <p sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">Registra, busca y consulta los miembros activos e históricos del gimnasio.</p>
+    <p sec:authorize="hasRole('ENTRENADOR')">Socios que tienen una rutina activa asignada por ti.</p>
   </div>
-  <script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
-</body>
+  <div class="page-action" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+    <a class="btn-gold" href="/socios/nuevo" th:href="@{/socios/nuevo}">+ Nuevo socio <span>↗</span></a>
+  </div>
+</div>
 
-</html>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<form class="panel" method="get" th:action="@{/socios}" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')" style="padding:18px 22px;margin-bottom:16px">
+  <div class="form-grid" style="grid-template-columns:minmax(0,2.5fr) auto auto;align-items:end;gap:12px">
+    <div class="field">
+      <label for="q">Buscar socio por nombre, apellido o documento</label>
+      <input class="prime-input" type="text" id="q" name="q" th:value="${q}" placeholder="Ej. Laura, Mendoza o 1000000001"/>
+    </div>
+    <div class="field"><button class="btn-gold" type="submit">Buscar <span>↗</span></button></div>
+    <div class="field" th:if="${q != null and !#strings.isEmpty(q)}"><a class="btn-outline" th:href="@{/socios}">Limpiar</a></div>
+  </div>
+</form>
+
+<section class="panel"><div class="table-responsive"><table class="prime-table">
+<thead><tr>
+  <th scope="col">SOCIO</th>
+  <th scope="col">DOCUMENTO</th>
+  <th scope="col">CONTACTO</th>
+  <th scope="col" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">MEMBRESÍA</th>
+  <th scope="col">ESTADO</th>
+  <th scope="col" class="text-end" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">ACCIONES</th>
+</tr></thead>
+<tbody>
+<tr th:each="s : ${socios}">
+  <td><strong th:text="${s.nombres + ' ' + s.apellidos}">—</strong></td>
+  <td><span th:text="${s.tipoDocumento + ' · ' + s.numeroDocumento}">—</span></td>
+  <td>
+    <div th:text="${s.correo != null and !#strings.isEmpty(s.correo) ? s.correo : '—'}">—</div>
+    <small style="color:#9a9d9f" th:if="${s.telefono != null and !#strings.isEmpty(s.telefono)}" th:text="${s.telefono}">—</small>
+  </td>
+  <td sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+    <span class="status-badge" th:text="${estadoMembresia[s.id]}">—</span>
+  </td>
+  <td><span class="status-badge" th:text="${s.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span></td>
+  <td class="actions" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+    <a class="table-link" th:href="@{/pagos(socioId=${s.id})}">Pagos</a>
+    <a class="table-link" th:href="@{/asistencias(socioId=${s.id})}">Asistencias</a>
+    <a class="table-link" sec:authorize="hasRole('RECEPCIONISTA')" th:href="@{/socios/contacto/{id}(id=${s.id})}">Contacto ↗</a>
+    <a class="table-link" sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/socios/editar/{id}(id=${s.id})}">Editar ↗</a>
+    <form class="inline-form" method="post" sec:authorize="hasRole('ADMINISTRADOR')" th:action="@{/socios/desactivar/{id}(id=${s.id})}" data-confirm="¿Desactivar este socio? Se conservará el historial." th:if="${s.activo}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button class="mini-btn" type="submit">Desactivar</button>
+    </form>
+    <form class="inline-form" method="post" sec:authorize="hasRole('ADMINISTRADOR')" th:action="@{/socios/activar/{id}(id=${s.id})}" data-confirm="¿Volver a activar este socio?" th:if="${!s.activo}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button class="mini-btn" type="submit">Activar</button>
+    </form>
+    <form class="inline-form" method="post" sec:authorize="hasRole('ADMINISTRADOR')" th:action="@{/socios/eliminar/{id}(id=${s.id})}" data-confirm="¿Eliminar permanentemente este socio y todos sus registros asociados? Si prefieres conservar el historial, usa Desactivar.">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button class="mini-btn danger-text" type="submit">Eliminar</button>
+    </form>
+  </td>
+</tr>
+<tr th:if="${#lists.isEmpty(socios)}"><td colspan="6" class="empty-state">No hay registros que coincidan con la búsqueda.</td></tr>
+</tbody></table></div></section>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

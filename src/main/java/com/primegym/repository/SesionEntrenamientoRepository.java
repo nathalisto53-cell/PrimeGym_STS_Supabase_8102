@@ -10,4 +10,5 @@ public interface SesionEntrenamientoRepository extends JpaRepository<SesionEntre
     long countBySocioIdAndEstadoAndFechaRealizacionBetween(Long socioId, String estado, LocalDate desde, LocalDate hasta);
     long countBySocioIdAndEstado(Long socioId, String estado);
     boolean existsBySocioIdAndAsignacionRutinaIdAndFechaRealizacion(Long socioId, Long asignacionRutinaId, LocalDate fechaRealizacion);
+    void deleteBySocioId(Long socioId);
 }

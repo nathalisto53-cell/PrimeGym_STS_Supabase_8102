@@ -20,4 +20,6 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
 
     @Query("select p.fechaPago, p.importe from Pago p where p.fechaPago between :desde and :hasta order by p.fechaPago asc")
     List<Object[]> pagosEntre(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
+
+    void deleteBySocioId(Long socioId);
 }

@@ -9,4 +9,5 @@ public interface RegistroProgresoRepository extends JpaRepository<RegistroProgre
     List<RegistroProgreso> findBySocioIdOrderByFechaRegistroAscIdAsc(Long socioId);
     List<RegistroProgreso> findBySocioIdOrderByFechaRegistroDescIdDesc(Long socioId);
     boolean existsBySocioIdAndFechaRegistroAndTipoControl(Long socioId, LocalDate fechaRegistro, String tipoControl);
+    void deleteBySocioId(Long socioId);
 }

@@ -18,4 +18,6 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
     @Query("select a.fecha, count(a.id) from Asistencia a where a.fecha between :desde and :hasta group by a.fecha order by a.fecha asc")
     List<Object[]> contarPorFechaEntre(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
+
+    void deleteBySocioId(Long socioId);
 }
