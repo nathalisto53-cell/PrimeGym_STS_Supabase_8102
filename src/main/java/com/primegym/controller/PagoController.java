@@ -101,4 +101,46 @@ public class PagoController {
         m.addAttribute("pago", pago);
         return "pagos/comprobante";
     }
+
+    // Edicion exclusiva para ADMINISTRADOR (protegida en SecurityConfig; sin borrado fisico)
+    @GetMapping("/editar/{id}")
+    String editar(@PathVariable Long id, Model m) {
+        Pago p = pagos.findById(id).orElseThrow(() -> new IllegalArgumentException("Pago no encontrado"));
+        PagoForm f = new PagoForm();
+        f.setSocioId(p.getSocio().getId());
+        f.setMembresiaId(p.getMembresia() != null ? p.getMembresia().getId() : null);
+        f.setImporte(p.getImporte());
+        f.setMetodo(p.getMetodo());
+        f.setReferencia(p.getReferencia());
+        f.setObservacion(p.getObservacion());
+        m.addAttribute("pago", p);
+        m.addAttribute("form", f);
+        m.addAttribute("membresiasSocio", membresias.findBySocioIdOrderByFechaInicioDesc(p.getSocio().getId()));
+        return "pagos/editar";
+    }
+
+    @PostMapping("/actualizar")
+    String actualizar(@RequestParam Long id,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaPago,
+        @Valid @ModelAttribute("form") PagoForm f, BindingResult result, Model m, RedirectAttributes flash) {
+        Pago p = pagos.findById(id).orElseThrow(() -> new IllegalArgumentException("Pago no encontrado"));
+        Membresia mem = f.getMembresiaId() == null ? null : membresias.findById(f.getMembresiaId()).orElse(null);
+        if (f.getMembresiaId() != null && (mem == null || !mem.getSocio().getId().equals(p.getSocio().getId()))) {
+            result.rejectValue("membresiaId", "invalido", "La membresía debe corresponder al socio de este pago.");
+        }
+        if (result.hasErrors()) {
+            m.addAttribute("pago", p);
+            m.addAttribute("membresiasSocio", membresias.findBySocioIdOrderByFechaInicioDesc(p.getSocio().getId()));
+            return "pagos/editar";
+        }
+        p.setFechaPago(fechaPago != null ? fechaPago : p.getFechaPago());
+        p.setMembresia(mem);
+        p.setImporte(f.getImporte());
+        p.setMetodo(f.getMetodo());
+        p.setReferencia(f.getReferencia() == null || f.getReferencia().isBlank() ? null : f.getReferencia().trim());
+        p.setObservacion(f.getObservacion() == null || f.getObservacion().isBlank() ? null : f.getObservacion().trim());
+        pagos.save(p);
+        flash.addFlashAttribute("ok", "Pago #" + p.getId() + " actualizado correctamente.");
+        return "redirect:/pagos";
+    }
 }

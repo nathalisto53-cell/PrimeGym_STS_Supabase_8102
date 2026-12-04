@@ -1,7 +1,8 @@
 package com.primegym.config;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,9 +18,11 @@ import java.util.Optional;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,6 +40,7 @@ import org.springframework.test.web.servlet.MockMvc;
 class RecepcionistaSecurityMockMvcTest {
 
     @Autowired private MockMvc mvc;
+    @Autowired private PasswordEncoder passwordEncoder;
 
     @MockitoBean private DataSource dataSource;
     @MockitoBean private UsuarioRepository usuarios;
@@ -119,6 +123,10 @@ class RecepcionistaSecurityMockMvcTest {
         mvc.perform(post("/planes/guardar").with(csrf())).andExpect(status().isForbidden());
         mvc.perform(get("/socios/editar/10")).andExpect(status().isForbidden());
         mvc.perform(post("/socios/desactivar/10").with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(get("/membresias/editar/1")).andExpect(status().isForbidden());
+        mvc.perform(get("/pagos/editar/1")).andExpect(status().isForbidden());
+        mvc.perform(get("/asistencias/editar/1")).andExpect(status().isForbidden());
+        mvc.perform(get("/entrenadores/editar/1")).andExpect(status().isForbidden());
         mvc.perform(get("/rutinas")).andExpect(status().isForbidden());
         mvc.perform(get("/progreso")).andExpect(status().isForbidden());
         mvc.perform(get("/mi/evolucion")).andExpect(status().isForbidden());
@@ -132,5 +140,66 @@ class RecepcionistaSecurityMockMvcTest {
                 .param("id", "10")
                 .param("telefono", "3112223344"))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "demo.recepcion", roles = "RECEPCIONISTA")
+    void recepcionistaRegistraSocioConCuentaBcryptYRolSocioFijo() throws Exception {
+        when(socios.existsByNumeroDocumento("1099887766")).thenReturn(false);
+        when(usuarios.existsByUsername("nuevo.socio")).thenReturn(false);
+        when(socios.save(any(Socio.class))).thenAnswer(inv -> {
+            Socio s = inv.getArgument(0);
+            s.setId(55L);
+            return s;
+        });
+
+        mvc.perform(post("/socios/guardar")
+                .with(csrf())
+                .param("tipoDocumento", "CC")
+                .param("numeroDocumento", "1099887766")
+                .param("nombres", "Camila")
+                .param("apellidos", "Gómez")
+                .param("telefono", "3120001122")
+                .param("correo", "camila@primegym.test")
+                .param("username", "nuevo.socio")
+                .param("password", "ClaveSocio2026")
+                .param("confirmarPassword", "ClaveSocio2026")
+                // Intento de escalacion de privilegio ignorado por el controlador
+                .param("rol", "ADMINISTRADOR"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/socios"));
+
+        ArgumentCaptor<Usuario> cap = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarios).save(cap.capture());
+        Usuario creado = cap.getValue();
+        assertEquals("nuevo.socio", creado.getUsername());
+        assertEquals(Rol.SOCIO, creado.getRol());
+        assertTrue(creado.isEnabled());
+        assertNotNull(creado.getSocio());
+        assertEquals(55L, creado.getSocio().getId());
+        assertNotEquals("ClaveSocio2026", creado.getPasswordHash());
+        assertTrue(passwordEncoder.matches("ClaveSocio2026", creado.getPasswordHash()));
+    }
+
+    @Test
+    @WithMockUser(username = "demo.recepcion", roles = "RECEPCIONISTA")
+    void rechazaDocumentoOUsuarioDuplicadoYClavesDistintas() throws Exception {
+        when(socios.existsByNumeroDocumento("1000000001")).thenReturn(true);
+        when(usuarios.existsByUsername("demo.socio")).thenReturn(true);
+
+        mvc.perform(post("/socios/guardar")
+                .with(csrf())
+                .param("tipoDocumento", "CC")
+                .param("numeroDocumento", "1000000001")
+                .param("nombres", "Duplicado")
+                .param("apellidos", "Test")
+                .param("username", "demo.socio")
+                .param("password", "Clave123")
+                .param("confirmarPassword", "OtraClave"))
+            .andExpect(status().isOk())
+            .andExpect(model().attributeHasFieldErrors("form", "numeroDocumento", "username", "confirmarPassword"));
+
+        verify(socios, never()).save(any());
+        verify(usuarios, never()).save(any());
     }
 }

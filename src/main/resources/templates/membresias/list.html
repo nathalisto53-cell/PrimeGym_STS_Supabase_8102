@@ -1,63 +1,33 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
 <head th:replace="~{fragments/layout :: cabecera('Membresías | PrimeGym')}"></head>
-
 <body>
-  <div class="shell">
-    <aside th:replace="~{fragments/layout :: menu}"></aside>
-    <div class="main-side">
-      <header th:replace="~{fragments/layout :: barra}"></header>
-      <main class="content">
-        <div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
-                <div class="page-heading">
-                  <div>
-                    <h1>Membresías</h1>
-                    <p>Seguimiento de vigencia, renovaciones y planes asignados.</p>
-                  </div>
-                  <div class="page-action"><a class="btn-gold" href="/membresias/nueva" th:href="@{/membresias/nueva}">+
-                      Nueva membresía <span>↗</span></a></div>
-                </div>
-                <div th:replace="~{fragments/layout :: mensajes}"></div>
-                <section class="panel">
-                  <div class="table-responsive">
-                    <table class="prime-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">SOCIO</th>
-                          <th scope="col">PLAN</th>
-                          <th scope="col">INICIO</th>
-                          <th scope="col">VENCIMIENTO</th>
-                          <th scope="col">ESTADO</th>
-                          <th scope="col" class="text-end">ACCIONES</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr th:each="m : ${membresias}">
-                          <td><strong th:text="${m.socio.nombres + ' ' + m.socio.apellidos}">—</strong></td>
-                          <td><span th:text="${m.plan.nombre}">—</span></td>
-                          <td><span th:text="${m.fechaInicio}">—</span></td>
-                          <td><span th:text="${m.fechaVencimiento}">—</span></td>
-                          <td><span class="status-badge" th:text="${m.estadoCalculado}">ACTIVO</span></td>
-                          <td class="actions">
-                            <a class="table-link" th:if="${m.renovable and m.socio.activo}"
-                              th:href="@{/membresias/renovar/{id}(id=${m.id})}">Renovar ↗</a>
-                            <span class="routine-date" th:if="${!(m.renovable and m.socio.activo)}">—</span>
-                          </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(membresias)}">
-                          <td colspan="6" class="empty-state">No hay registros todavía. Crea el primero para empezar.
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-                <footer th:replace="~{fragments/layout :: pie}"></footer>
-      </main>
-    </div>
-  </div>
-  <script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
-</body>
-
-</html>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
+<div class="page-heading"><div><h1>Membresías</h1><p>Seguimiento de vigencia, renovaciones y planes asignados.</p></div><div class="page-action"><a class="btn-gold" href="/membresias/nueva" th:href="@{/membresias/nueva}">+ Nueva membresía <span>↗</span></a></div></div>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<section class="panel"><div class="table-responsive"><table class="prime-table">
+<thead><tr><th scope="col">SOCIO</th><th scope="col">PLAN</th><th scope="col">INICIO</th><th scope="col">VENCIMIENTO</th><th scope="col">ESTADO</th><th scope="col" class="text-end">ACCIONES</th></tr></thead>
+<tbody>
+<tr th:each="m : ${membresias}">
+  <td><strong th:text="${m.socio.nombres + ' ' + m.socio.apellidos}">—</strong></td>
+  <td><span th:text="${m.plan.nombre}">—</span></td>
+  <td><span th:text="${m.fechaInicio}">—</span></td>
+  <td><span th:text="${m.fechaVencimiento}">—</span></td>
+  <td><span class="status-badge" th:text="${m.estadoCalculado}">ACTIVO</span></td>
+  <td class="actions">
+    <a class="table-link" sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/membresias/editar/{id}(id=${m.id})}">Editar ↗</a>
+    <a class="table-link" th:if="${m.renovable and m.socio.activo}" th:href="@{/membresias/renovar/{id}(id=${m.id})}">Renovar ↗</a>
+    <span class="routine-date" sec:authorize="!hasRole('ADMINISTRADOR')" th:if="${!(m.renovable and m.socio.activo)}">—</span>
+  </td>
+</tr>
+<tr th:if="${#lists.isEmpty(membresias)}"><td colspan="6" class="empty-state">No hay registros todavía. Crea el primero para empezar.</td></tr>
+</tbody></table></div></section>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

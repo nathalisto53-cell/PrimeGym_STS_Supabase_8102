@@ -21,4 +21,9 @@ public interface MembresiaRepository extends JpaRepository<Membresia, Long> {
     @Query("select count(m) > 0 from Membresia m where m.socio.id = :socioId and m.estado = 'ACTIVA' "
         + "and m.fechaInicio <= :fin and m.fechaVencimiento >= :inicio")
     boolean existsSolapamientoActivo(@Param("socioId") Long socioId, @Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin);
+
+    @Query("select count(m) > 0 from Membresia m where m.socio.id = :socioId and m.id <> :id and m.estado = 'ACTIVA' "
+        + "and m.fechaInicio <= :fin and m.fechaVencimiento >= :inicio")
+    boolean existsSolapamientoActivoExcluyendo(@Param("socioId") Long socioId, @Param("inicio") LocalDate inicio,
+        @Param("fin") LocalDate fin, @Param("id") Long id);
 }

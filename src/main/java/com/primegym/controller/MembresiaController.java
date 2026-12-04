@@ -135,4 +135,47 @@ public class MembresiaController {
             + " (" + nueva.getFechaInicio() + " al " + nueva.getFechaVencimiento() + "). Historial conservado.");
         return "redirect:/membresias";
     }
+
+    // Edicion exclusiva para ADMINISTRADOR (protegida en SecurityConfig)
+    @GetMapping("/editar/{id}")
+    String editar(@PathVariable Long id, Model m) {
+        Membresia mm = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Membresía inexistente"));
+        MembresiaForm f = new MembresiaForm();
+        f.setSocioId(mm.getSocio().getId());
+        f.setPlanId(mm.getPlan().getId());
+        f.setFechaInicio(mm.getFechaInicio());
+        m.addAttribute("membresia", mm);
+        m.addAttribute("form", f);
+        m.addAttribute("planes", planes.findAll());
+        return "membresias/editar";
+    }
+
+    @PostMapping("/actualizar")
+    @Transactional
+    String actualizar(@RequestParam Long id, @RequestParam String estado,
+        @Valid @ModelAttribute("form") MembresiaForm f, BindingResult result, Model m, RedirectAttributes flash) {
+        Membresia mm = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Membresía inexistente"));
+        Plan plan = f.getPlanId() == null ? null : planes.findById(f.getPlanId()).orElse(null);
+        String estadoValido = "CANCELADA".equals(estado) ? "CANCELADA" : "ACTIVA";
+        if (plan == null) result.rejectValue("planId", "invalido", "Selecciona un plan válido.");
+        if (!result.hasErrors() && plan != null && "ACTIVA".equals(estadoValido)) {
+            LocalDate fin = f.getFechaInicio().plusDays(plan.getDuracionDias() - 1L);
+            if (repo.existsSolapamientoActivoExcluyendo(mm.getSocio().getId(), f.getFechaInicio(), fin, id)) {
+                result.rejectValue("fechaInicio", "solapamiento",
+                    "Ese período se cruza con otra membresía activa del socio.");
+            }
+        }
+        if (result.hasErrors()) {
+            m.addAttribute("membresia", mm);
+            m.addAttribute("planes", planes.findAll());
+            return "membresias/editar";
+        }
+        mm.setPlan(plan);
+        mm.setFechaInicio(f.getFechaInicio());
+        mm.setFechaVencimiento(f.getFechaInicio().plusDays(plan.getDuracionDias() - 1L));
+        mm.setEstado(estadoValido);
+        repo.save(mm);
+        flash.addFlashAttribute("ok", "Membresía actualizada correctamente.");
+        return "redirect:/membresias";
+    }
 }

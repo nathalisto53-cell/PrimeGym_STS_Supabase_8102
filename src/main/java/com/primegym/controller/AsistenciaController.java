@@ -55,4 +55,38 @@ public class AsistenciaController {
         }
         flash.addFlashAttribute("ok","Asistencia de hoy registrada.");return "redirect:/asistencias";
     }
+
+    // Edicion exclusiva para ADMINISTRADOR (protegida en SecurityConfig; sin borrado fisico)
+    @GetMapping("/editar/{id}")
+    String editar(@PathVariable Long id, Model m) {
+        Asistencia a = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Asistencia no encontrada"));
+        m.addAttribute("asistencia", a);
+        return "asistencias/editar";
+    }
+
+    @PostMapping("/actualizar")
+    String actualizar(@RequestParam Long id,
+        @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate fecha,
+        @RequestParam(required = false) String observacion,
+        Model m, RedirectAttributes flash) {
+        Asistencia a = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Asistencia no encontrada"));
+        if (fecha == null) {
+            m.addAttribute("asistencia", a);
+            m.addAttribute("error", "La fecha es obligatoria.");
+            return "asistencias/editar";
+        }
+        if (!fecha.equals(a.getFecha()) && repo.existsBySocioIdAndFecha(a.getSocio().getId(), fecha)) {
+            m.addAttribute("asistencia", a);
+            m.addAttribute("error", "Ya existe una asistencia registrada para este socio en la fecha " + fecha + ".");
+            return "asistencias/editar";
+        }
+        if (!fecha.equals(a.getFecha())) {
+            a.setFecha(fecha);
+            a.setFechaHora(LocalDateTime.of(fecha, a.getFechaHora().toLocalTime()));
+        }
+        a.setObservacion(observacion == null || observacion.isBlank() ? null : observacion.trim());
+        repo.save(a);
+        flash.addFlashAttribute("ok", "Asistencia actualizada correctamente.");
+        return "redirect:/asistencias";
+    }
 }

@@ -38,6 +38,9 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/socios").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "ENTRENADOR")
             .requestMatchers("/socios/nuevo", "/socios/guardar", "/socios/contacto/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
             .requestMatchers("/socios/**").hasRole("ADMINISTRADOR")
+            .requestMatchers("/membresias/editar/**", "/membresias/actualizar",
+                "/pagos/editar/**", "/pagos/actualizar",
+                "/asistencias/editar/**", "/asistencias/actualizar").hasRole("ADMINISTRADOR")
             .requestMatchers("/membresias/**", "/pagos/**", "/asistencias/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
             .requestMatchers("/rutinas/**", "/progreso/**").hasRole("ENTRENADOR")
             .requestMatchers("/mi/**").hasRole("SOCIO")

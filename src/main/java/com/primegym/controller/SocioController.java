@@ -1,6 +1,7 @@
 package com.primegym.controller;
 
 import com.primegym.entity.Membresia;
+import com.primegym.entity.Rol;
 import com.primegym.entity.Socio;
 import com.primegym.entity.Usuario;
 import com.primegym.form.SocioContactoForm;
@@ -16,7 +17,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -31,13 +34,16 @@ public class SocioController {
     private final UsuarioRepository usuarios;
     private final AsignacionRutinaRepository asignaciones;
     private final MembresiaRepository membresias;
+    private final PasswordEncoder encoder;
 
     public SocioController(SocioRepository socios, UsuarioRepository usuarios,
-        AsignacionRutinaRepository asignaciones, MembresiaRepository membresias) {
+        AsignacionRutinaRepository asignaciones, MembresiaRepository membresias,
+        PasswordEncoder encoder) {
         this.socios = socios;
         this.usuarios = usuarios;
         this.asignaciones = asignaciones;
         this.membresias = membresias;
+        this.encoder = encoder;
     }
 
     // RF05: administrador y recepcion ven todos (con busqueda); entrenador solo los socios que tiene asignados.
@@ -73,20 +79,50 @@ public class SocioController {
     }
 
     @PostMapping("/guardar")
+    @Transactional
     public String guardar(@Valid @ModelAttribute("form") SocioForm f, BindingResult result,
         Model model, RedirectAttributes redirect) {
         if (f.getNumeroDocumento() != null && socios.existsByNumeroDocumento(f.getNumeroDocumento().trim()))
             result.rejectValue("numeroDocumento", "duplicado", "Ese documento ya existe.");
+
+        String username = f.getUsername() == null ? "" : f.getUsername().trim();
+        if (username.length() < 3) {
+            result.rejectValue("username", "requerido", "Ingresa un nombre de usuario (mínimo 3 caracteres).");
+        } else if (usuarios.existsByUsername(username)) {
+            result.rejectValue("username", "duplicado", "Ese nombre de usuario ya existe.");
+        }
+
+        if (f.getPassword() == null || f.getPassword().length() < 5) {
+            result.rejectValue("password", "invalido", "La contraseña debe tener al menos 5 caracteres.");
+        }
+        if (f.getConfirmarPassword() == null || !f.getConfirmarPassword().equals(f.getPassword())) {
+            result.rejectValue("confirmarPassword", "noCoincide", "Las contraseñas no coinciden.");
+        }
+
         if (result.hasErrors()) {
+            f.setPassword(null);
+            f.setConfirmarPassword(null);
             model.addAttribute("edicion", false);
             return "socios/form";
         }
+
         Socio socio = new Socio();
         actualizar(socio, f);
         socio.setFechaRegistro(LocalDate.now(BOGOTA));
         socio.setActivo(true);
-        socios.save(socio);
-        redirect.addFlashAttribute("ok", "Socio registrado exitosamente.");
+        socio = socios.save(socio);
+
+        // Crea la cuenta vinculada siempre con rol SOCIO en la misma transaccion (BCrypt)
+        Usuario cuenta = new Usuario();
+        cuenta.setUsername(username);
+        cuenta.setPasswordHash(encoder.encode(f.getPassword()));
+        cuenta.setRol(Rol.SOCIO);
+        cuenta.setEnabled(true);
+        cuenta.setSocio(socio);
+        cuenta.setEntrenador(null);
+        usuarios.save(cuenta);
+
+        redirect.addFlashAttribute("ok", "Socio registrado y cuenta '" + username + "' habilitada con rol SOCIO para iniciar sesión.");
         return "redirect:/socios";
     }
 

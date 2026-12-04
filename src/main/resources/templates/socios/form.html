@@ -27,8 +27,22 @@
 <input class="prime-input" type="text" id="telefono" th:field="*{telefono}" placeholder="Teléfono" />
 <small class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Campo inválido</small></div><div class="field "><label for="correo">Correo electrónico</label>
 <input class="prime-input" type="email" id="correo" th:field="*{correo}" placeholder="Correo electrónico" />
-<small class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Campo inválido</small></div></div>
-<div class="form-footer"><a class="btn-outline" href="javascript:history.back()">Cancelar</a><button class="btn-gold" type="submit">Guardar cambios <span>↗</span></button></div>
+<small class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Campo inválido</small></div>
+<div class="field full" style="margin-top:8px;padding-top:16px;border-top:1px solid #2e302f">
+  <span class="kicker" style="margin-bottom:4px"><span class="gold-line"></span> CREDENCIALES DE ACCESO (ROL SOCIO)</span>
+  <small style="color:#9a9d9f">La cuenta se creará automáticamente con rol <strong>SOCIO</strong> y quedará habilitada para iniciar sesión de inmediato.</small>
+</div>
+<div class="field"><label for="username">Nombre de usuario <span class="req">*</span></label>
+<input class="prime-input" type="text" id="username" th:field="*{username}" autocomplete="off" placeholder="Ej. juan.perez" required/>
+<small class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Campo inválido</small></div>
+<div class="field"><label for="password">Contraseña (mín. 5 caracteres) <span class="req">*</span></label>
+<input class="prime-input" type="password" id="password" th:field="*{password}" autocomplete="new-password" placeholder="Contraseña de acceso" required/>
+<small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Campo inválido</small></div>
+<div class="field"><label for="confirmarPassword">Confirmar contraseña <span class="req">*</span></label>
+<input class="prime-input" type="password" id="confirmarPassword" th:field="*{confirmarPassword}" autocomplete="new-password" placeholder="Repite la contraseña" required/>
+<small class="field-error" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}">Campo inválido</small></div>
+</div>
+<div class="form-footer"><a class="btn-outline" th:href="@{/socios}">Cancelar</a><button class="btn-gold" type="submit">Registrar socio y cuenta <span>↗</span></button></div>
 </form></div><aside class="form-aside"><div class="aside-medal">PG<span>✦</span></div><p class="aside-eyebrow">EXCELENCIA EN CADA DETALLE</p><h3>BUILT<br/>TO <em>LEAD.</em></h3><p>Información organizada, accesos protegidos y operaciones en tiempo real.</p><div class="aside-footer">PRIMEGYM / WEB PLATFORM</div></aside></section></div><div th:if="${edicion}"><section class="form-layout"><div class="panel form-panel"><div class="panel-heading"><span class="form-icon">✦</span><div><h2>Modificar socio</h2><p>Completa los datos y guarda para continuar.</p></div></div>
 <form th:action="@{/socios/actualizar}" th:object="${form}" method="post" class="form-body" novalidate>
 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -47,7 +61,7 @@
 <small class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Campo inválido</small></div><div class="field "><label for="correo">Correo electrónico</label>
 <input class="prime-input" type="email" id="correo" th:field="*{correo}" placeholder="Correo electrónico" />
 <small class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Campo inválido</small></div></div>
-<div class="form-footer"><a class="btn-outline" href="javascript:history.back()">Cancelar</a><button class="btn-gold" type="submit">Guardar cambios <span>↗</span></button></div>
+<div class="form-footer"><a class="btn-outline" th:href="@{/socios}">Cancelar</a><button class="btn-gold" type="submit">Guardar cambios <span>↗</span></button></div>
 </form></div><aside class="form-aside"><div class="aside-medal">PG<span>✦</span></div><p class="aside-eyebrow">EXCELENCIA EN CADA DETALLE</p><h3>BUILT<br/>TO <em>LEAD.</em></h3><p>Información organizada, accesos protegidos y operaciones en tiempo real.</p><div class="aside-footer">PRIMEGYM / WEB PLATFORM</div></aside></section></div>
 <footer th:replace="~{fragments/layout :: pie}"></footer>
 </main></div></div>

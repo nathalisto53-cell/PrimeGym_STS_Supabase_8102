@@ -19,6 +19,10 @@ public class SocioForm {
     private String telefono;
     @Email @Size(max = 150)
     private String correo;
+    @Size(max = 60)
+    private String username;
+    private String password;
+    private String confirmarPassword;
     public String getTipoDocumento() { return tipoDocumento; }
     public void setTipoDocumento(String value) { this.tipoDocumento = value; }
     public String getNumeroDocumento() { return numeroDocumento; }
@@ -31,4 +35,10 @@ public class SocioForm {
     public void setTelefono(String value) { this.telefono = value; }
     public String getCorreo() { return correo; }
     public void setCorreo(String value) { this.correo = value; }
+    public String getUsername() { return username; }
+    public void setUsername(String value) { this.username = value; }
+    public String getPassword() { return password; }
+    public void setPassword(String value) { this.password = value; }
+    public String getConfirmarPassword() { return confirmarPassword; }
+    public void setConfirmarPassword(String value) { this.confirmarPassword = value; }
 }

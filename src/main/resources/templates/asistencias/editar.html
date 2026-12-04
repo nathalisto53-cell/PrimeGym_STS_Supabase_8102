@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Editar asistencia | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> ADMINISTRACIÓN / ASISTENCIAS</div>
+<div class="page-heading">
+  <div>
+    <h1>Editar asistencia</h1>
+    <p>Corrige la fecha u observaciones del registro de asistencia conservando el historial.</p>
+  </div>
+  <div class="page-action"><a class="btn-outline" th:href="@{/asistencias}">← Volver</a></div>
+</div>
+
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<div class="detail-card">
+  <h3 th:text="${asistencia.socio.nombreCompleto}">Socio</h3>
+  <div class="detail-meta">
+    <span><strong>Documento:</strong> <span th:text="${asistencia.socio.tipoDocumento + ' ' + asistencia.socio.numeroDocumento}">CC</span></span>
+    <span><strong>Hora original:</strong> <span th:text="${asistencia.fechaHora}">—</span></span>
+  </div>
+</div>
+
+<section class="panel evo-panel">
+  <form th:action="@{/asistencias/actualizar}" method="post" class="form-body" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <input type="hidden" name="id" th:value="${asistencia.id}"/>
+    <div class="form-grid">
+      <div class="field">
+        <label for="fecha">Fecha de asistencia <span class="req">*</span></label>
+        <input class="prime-input" type="date" id="fecha" name="fecha" th:value="${asistencia.fecha}" required/>
+      </div>
+      <div class="field full">
+        <label for="observacion">Observaciones</label>
+        <textarea class="prime-input" id="observacion" name="observacion" rows="3" th:text="${asistencia.observacion}"></textarea>
+      </div>
+    </div>
+    <div class="form-footer">
+      <a class="btn-outline" th:href="@{/asistencias}">Cancelar</a>
+      <button class="btn-gold" type="submit">Guardar cambios <span>↗</span></button>
+    </div>
+  </form>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

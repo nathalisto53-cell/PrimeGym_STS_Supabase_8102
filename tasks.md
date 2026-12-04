@@ -85,3 +85,12 @@
 - [x] **CR-03.4 — Pagos y asistencias mejorados (`PagoController`, `pagos/list.html`, `pagos/comprobante.html`, `AsistenciaController`, `asistencias/list.html`)**: filtro por socio y rango de fechas en pagos, comprobante imprimible desde vista MVC (`GET /pagos/comprobante/{id}`) y acceso directo **Solo hoy** en asistencias.
 - [x] **CR-03.5 — Integración de 8 videos MP4 ilustrativos (`static/video/*.mp4`, `supabase/05_actualizacion_url_videos.sql`, `BootstrapConfig`, `rutinas/list.html`, `layout.html`)**: copia de los 8 MP4 y posters, script SQL no destructivo, aviso pedagógico en modal Bootstrap 5 y reproducción para entrenador y socio.
 - [x] **CR-03.6 — Endurecimiento de validaciones y pruebas de seguridad (`EvolucionController`, `RutinaController`, `Membresia`, `RecepcionistaSecurityMockMvcTest`)**: verificación estricta de pertenencia del ejercicio a la rutina asignada del socio, prevención de ejercicios duplicados en la misma rutina, zona horaria `America/Bogota` unificada y pruebas MockMvc + Spring Security para `RECEPCIONISTA` (GET, POST, 403 y CSRF).
+
+
+---
+
+## Solicitud de Cambio CR-04: Registro de Socios con Credenciales Directas desde Recepción
+
+- [x] **CR-04.1 — Formulario de registro de socios (`SocioForm`, `socios/form.html`)**: incorporación de los campos **Nombre de usuario**, **Contraseña** y **Confirmar contraseña** en el alta de socios (ocultos en edición para no exponer contraseñas).
+- [x] **CR-04.2 — Creación transaccional `Socio` + `Usuario` (`SocioController.guardar`)**: operación `@Transactional` que valida documento y usuario únicos, coincidencia de contraseñas, almacena la clave con **BCrypt**, fija obligatoriamente `Rol.SOCIO` y vincula `Usuario.socio` habilitando inicio de sesión inmediato sin flujo de aprobación.
+- [x] **CR-04.3 — Pruebas automatizadas (`RecepcionistaSecurityMockMvcTest`)**: verificación de registro con BCrypt, rol fijo `SOCIO`, bloqueo de escalación de privilegios y rechazo de documento/usuario duplicados o contraseñas distintas.

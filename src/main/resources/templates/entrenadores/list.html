@@ -9,10 +9,18 @@
 <main class="content">
 <div class="kicker"><span class="gold-line"></span> CENTRO DE CONTROL / PRIMEGYM</div>
 <div class="page-heading"><div><h1>Entrenadores</h1><p>Perfiles disponibles para asignación de entrenamientos.</p></div><div class="page-action"><a class="btn-gold" href="/entrenadores/nuevo" th:href="@{/entrenadores/nuevo}">+ Nuevo entrenador <span>↗</span></a></div></div>
-<div class="flash success" th:if="${ok}"><span>✓</span><span th:text="${ok}">Operación realizada</span></div>
-<div class="flash danger" th:if="${error}"><span>!</span><span th:text="${error}">Error</span></div>
-<section class="panel"><div class="table-responsive"><table class="prime-table"><thead><tr><th scope="col">NOMBRE</th><th scope="col">ESPECIALIDAD</th><th scope="col">CORREO</th><th scope="col">ESTADO</th></tr></thead><tbody>
-<tr th:each="e : ${entrenadores}"><td><span th:text="${e.nombres + ' ' + e.apellidos}">—</span></td><td><span th:text="${e.especialidad}">—</span></td><td><span th:text="${e.correo}">—</span></td><td><span class="status-badge" th:text="${e.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span></td></tr><tr th:if="${#lists.isEmpty(entrenadores)}"><td colspan="4" class="empty-state">No hay registros todavía. Crea el primero para empezar.</td></tr>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<section class="panel"><div class="table-responsive"><table class="prime-table">
+<thead><tr><th scope="col">NOMBRE</th><th scope="col">ESPECIALIDAD</th><th scope="col">CORREO</th><th scope="col">ESTADO</th><th scope="col" class="text-end">ACCIONES</th></tr></thead>
+<tbody>
+<tr th:each="e : ${entrenadores}">
+  <td><strong th:text="${e.nombres + ' ' + e.apellidos}">—</strong></td>
+  <td><span th:text="${e.especialidad != null ? e.especialidad : '—'}">—</span></td>
+  <td><span th:text="${e.correo != null ? e.correo : '—'}">—</span></td>
+  <td><span class="status-badge" th:text="${e.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span></td>
+  <td class="actions"><a class="table-link" th:href="@{/entrenadores/editar/{id}(id=${e.id})}">Editar ↗</a></td>
+</tr>
+<tr th:if="${#lists.isEmpty(entrenadores)}"><td colspan="5" class="empty-state">No hay registros todavía. Crea el primero para empezar.</td></tr>
 </tbody></table></div></section>
 <footer th:replace="~{fragments/layout :: pie}"></footer>
 </main></div></div>
