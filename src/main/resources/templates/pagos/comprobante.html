@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${'Comprobante #' + pago.id + ' · PrimeGym'}">Comprobante · PrimeGym</title>
+  <link rel="stylesheet" th:href="@{/css/primegym.css}" href="/css/primegym.css"/>
+  <style>
+    .receipt-wrap{max-width:680px;margin:38px auto;padding:0 18px}
+    .receipt-card{background:#151718;border:1px solid #4d4129;border-radius:10px;padding:34px}
+    .receipt-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2f312f;padding-bottom:18px;margin-bottom:22px;gap:14px}
+    .receipt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+    .receipt-item small{display:block;color:#9a9d9f;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
+    .receipt-item strong{font-size:15px;color:#f8f7f4}
+    .receipt-total{background:#211d14;border:1px solid #594927;border-radius:6px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+    .receipt-total strong{font:900 34px var(--display);color:var(--gold-bright)}
+    .receipt-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+    @media print {
+      body{background:#fff!important;color:#111!important}
+      .receipt-card{background:#fff!important;color:#111!important;border:1px solid #ccc!important}
+      .receipt-item strong,.receipt-total strong{color:#111!important}
+      .receipt-total{background:#f5f5f5!important;border-color:#ccc!important}
+      .receipt-actions{display:none!important}
+    }
+  </style>
+</head>
+<body>
+<div class="receipt-wrap">
+  <div class="receipt-card">
+    <div class="receipt-head">
+      <div class="brand" style="border:0;padding:0">
+        <img th:src="@{/img/primegym-mark.svg}" src="/img/primegym-mark.svg" class="brand-logo" alt="PrimeGym"/>
+        <span class="brand-type"><strong>PRIME<span>GYM</span></strong><small>COMPROBANTE DE PAGO</small></span>
+      </div>
+      <div style="text-align:right">
+        <span class="status-badge" th:text="${'RECIBO #' + pago.id}">RECIBO #1</span>
+        <div style="font-size:11px;color:#9a9d9f;margin-top:6px" th:text="${'Fecha: ' + pago.fechaPago}">Fecha</div>
+      </div>
+    </div>
+
+    <div class="receipt-grid">
+      <div class="receipt-item">
+        <small>Socio</small>
+        <strong th:text="${pago.socio.nombreCompleto}">Socio</strong>
+      </div>
+      <div class="receipt-item">
+        <small>Documento</small>
+        <strong th:text="${pago.socio.tipoDocumento + ' ' + pago.socio.numeroDocumento}">CC</strong>
+      </div>
+      <div class="receipt-item">
+        <small>Método de pago</small>
+        <strong th:text="${pago.metodo}">EFECTIVO</strong>
+      </div>
+      <div class="receipt-item">
+        <small>Referencia</small>
+        <strong th:text="${pago.referencia != null and !#strings.isEmpty(pago.referencia) ? pago.referencia : 'Sin referencia'}">—</strong>
+      </div>
+      <div class="receipt-item" th:if="${pago.membresia != null}">
+        <small>Plan asociado</small>
+        <strong th:text="${pago.membresia.plan.nombre}">Plan</strong>
+      </div>
+      <div class="receipt-item" th:if="${pago.membresia != null}">
+        <small>Vigencia</small>
+        <strong th:text="${pago.membresia.fechaInicio + ' al ' + pago.membresia.fechaVencimiento}">Fechas</strong>
+      </div>
+    </div>
+
+    <div class="receipt-total">
+      <span>VALOR REGISTRADO (COP)</span>
+      <strong th:text="${'$' + #numbers.formatDecimal(pago.importe, 1, 'POINT', 0, 'COMMA')}">$95.000</strong>
+    </div>
+
+    <p style="font-size:12px;color:#aeb0ad;margin:0" th:if="${pago.observacion != null and !#strings.isEmpty(pago.observacion)}">
+      <strong>Observación:</strong> <span th:text="${pago.observacion}">—</span>
+    </p>
+    <p style="font-size:11px;color:#7c807d;margin-top:14px">
+      Comprobante informativo emitido desde el registro de movimientos de PrimeGym. No constituye factura electrónica ni conciliación bancaria.
+    </p>
+
+    <div class="receipt-actions">
+      <a class="btn-outline" th:href="@{/pagos}">← Volver a pagos</a>
+      <button type="button" class="btn-gold" onclick="window.print()">Imprimir comprobante <span>↗</span></button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

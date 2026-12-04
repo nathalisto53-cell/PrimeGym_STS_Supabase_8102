@@ -32,7 +32,7 @@ public class AsistenciaController {
             m.addAttribute("asistencias",socioId==null?repo.findByFechaBetweenOrderByFechaHoraDesc(desde,hasta)
                 :repo.findBySocioIdAndFechaBetweenOrderByFechaHoraDesc(socioId,desde,hasta));
         }
-        m.addAttribute("socios",socios.findAll());m.addAttribute("socioId",socioId);m.addAttribute("desde",desde);m.addAttribute("hasta",hasta);
+        m.addAttribute("socios",socios.findAll());m.addAttribute("socioId",socioId);m.addAttribute("desde",desde);m.addAttribute("hasta",hasta);m.addAttribute("hoy",hoy);
         return "asistencias/list";}
     @GetMapping("/nueva") String nueva(Model m){m.addAttribute("form",new AsistenciaForm());opciones(m);return "asistencias/form";}
     private void opciones(Model m){m.addAttribute("socios",socios.findByActivoTrueOrderByApellidosAscNombresAsc());}

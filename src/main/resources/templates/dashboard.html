@@ -227,6 +227,56 @@
         </div>
 
         <!-- ==================== SECCIONES DE OTROS ROLES (CONSERVADAS) ==================== -->
+        <!-- Panel operativo diario exclusivo para RECEPCIONISTA -->
+        <div sec:authorize="hasRole('RECEPCIONISTA')">
+          <div class="dash-period-banner">
+            <span><strong>Operación diaria de recepción:</strong> <span th:text="${recFechaHoy}">Hoy</span></span>
+            <span class="dash-period-note">Atención en tiempo real · Sin acceso a finanzas globales</span>
+          </div>
+          <section class="stats dash-kpi-grid">
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">♟</span> Socios activos</div>
+              <strong th:text="${recSociosActivos}">0</strong>
+              <div class="foot">Base activa habilitada</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">+</span> Altas de hoy</div>
+              <strong th:text="${recSociosHoy}">0</strong>
+              <div class="foot">Socios registrados hoy</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">◈</span> Membresías vigentes</div>
+              <strong th:text="${recVigentes}">0</strong>
+              <div class="foot">Acceso permitido hoy</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">!</span> Por vencer (7 días)</div>
+              <strong th:text="${recPorVencer7Dias}">0</strong>
+              <div class="foot">Prioridad de renovación</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">×</span> Membresías vencidas</div>
+              <strong th:text="${recVencidas}">0</strong>
+              <div class="foot">Requieren renovación</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">✓</span> Asistencias hoy</div>
+              <strong th:text="${recAsistenciasHoy}">0</strong>
+              <div class="foot">Ingresos registrados hoy</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">◉</span> Pagos hoy</div>
+              <strong th:text="${recPagosHoyCantidad}">0</strong>
+              <div class="foot">Movimientos del día</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="kpi-icon">$</span> Total cobrado hoy</div>
+              <strong th:text="${'$' + #numbers.formatDecimal(recPagosHoyMonto, 1, 'POINT', 0, 'COMMA')}">$0</strong>
+              <div class="foot">Pagos registrados hoy</div>
+            </div>
+          </section>
+        </div>
+
         <section class="detail-card" sec:authorize="hasRole('ENTRENADOR')" style="margin-top:22px">
           <h3>Zona del entrenador</h3>
           <p>Rutinas creadas en tu cuenta: <b th:text="${totalRutinas}">0</b>. Únicamente puedes administrar las de tu

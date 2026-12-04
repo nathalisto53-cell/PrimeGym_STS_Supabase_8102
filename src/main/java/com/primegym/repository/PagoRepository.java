@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 public interface PagoRepository extends JpaRepository<Pago, Long> {
     List<Pago> findAllByOrderByFechaPagoDescIdDesc();
     List<Pago> findBySocioIdOrderByFechaPagoDesc(Long socioId);
+    List<Pago> findByFechaPagoBetweenOrderByFechaPagoDescIdDesc(LocalDate desde, LocalDate hasta);
+    List<Pago> findBySocioIdAndFechaPagoBetweenOrderByFechaPagoDescIdDesc(Long socioId, LocalDate desde, LocalDate hasta);
     long countByFechaPagoBetween(LocalDate desde, LocalDate hasta);
 
     @Query("select coalesce(sum(p.importe), 0) from Pago p where p.fechaPago between :desde and :hasta")

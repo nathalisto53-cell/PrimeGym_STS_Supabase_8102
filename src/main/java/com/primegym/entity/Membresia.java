@@ -33,6 +33,21 @@ public class Membresia {
     public void setFechaVencimiento(LocalDate value) { this.fechaVencimiento = value; }
     public String getEstado() { return estado; }
     public void setEstado(String value) { this.estado = value; }
-    public boolean isVigente() { return !"CANCELADA".equals(estado) && fechaInicio != null && fechaVencimiento != null && !LocalDate.now().isBefore(fechaInicio) && !LocalDate.now().isAfter(fechaVencimiento); }
-    public String getEstadoCalculado() { if ("CANCELADA".equals(estado)) return "CANCELADA"; if (fechaInicio == null || fechaVencimiento == null) return "INDEFINIDA"; if (LocalDate.now().isBefore(fechaInicio)) return "PROGRAMADA"; return isVigente() ? "VIGENTE" : "VENCIDA"; }
+    public boolean isVigente() {
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Bogota"));
+        return !"CANCELADA".equals(estado) && fechaInicio != null && fechaVencimiento != null
+            && !hoy.isBefore(fechaInicio) && !hoy.isAfter(fechaVencimiento);
+    }
+    public String getEstadoCalculado() {
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Bogota"));
+        if ("CANCELADA".equals(estado)) return "CANCELADA";
+        if (fechaInicio == null || fechaVencimiento == null) return "INDEFINIDA";
+        if (hoy.isBefore(fechaInicio)) return "PROGRAMADA";
+        return isVigente() ? "VIGENTE" : "VENCIDA";
+    }
+    public boolean isRenovable() {
+        if ("CANCELADA".equals(estado) || fechaVencimiento == null) return false;
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Bogota"));
+        return fechaVencimiento.isBefore(hoy) || !fechaVencimiento.isAfter(hoy.plusDays(7));
+    }
 }

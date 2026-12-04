@@ -188,6 +188,9 @@ public class EvolucionController {
         if (tieneEjercicio && f.getSeriesRealizadas() != null && f.getRepeticionesRealizadas() != null) {
             EjercicioRutina ej = f.getEjercicioRutinaId() == null ? null
                 : ejerciciosRutina.findById(f.getEjercicioRutinaId()).orElse(null);
+            if (f.getEjercicioRutinaId() != null && (ej == null || !ej.getRutina().getId().equals(asig.getRutina().getId()))) {
+                throw new ResponseStatusException(FORBIDDEN, "El ejercicio seleccionado no pertenece a tu rutina asignada.");
+            }
             String nombreEj = (f.getNombreEjercicio() != null && !f.getNombreEjercicio().isBlank())
                 ? f.getNombreEjercicio().trim()
                 : (ej != null ? ej.getNombreEjercicio() : "Ejercicio de rutina");
@@ -225,6 +228,9 @@ public class EvolucionController {
             return "redirect:/mi/evolucion#entrenamientos";
         }
         EjercicioRutina ej = ejercicioRutinaId == null ? null : ejerciciosRutina.findById(ejercicioRutinaId).orElse(null);
+        if (ejercicioRutinaId != null && (ej == null || !ej.getRutina().getId().equals(ses.getAsignacionRutina().getRutina().getId()))) {
+            throw new ResponseStatusException(FORBIDDEN, "El ejercicio no pertenece a la rutina de esta sesión.");
+        }
         String nombre = (nombreEjercicio != null && !nombreEjercicio.isBlank())
             ? nombreEjercicio.trim()
             : (ej != null ? ej.getNombreEjercicio() : "Ejercicio");

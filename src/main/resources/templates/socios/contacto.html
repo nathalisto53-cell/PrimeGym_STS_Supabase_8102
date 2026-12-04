@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: cabecera('Actualizar contacto del socio | PrimeGym')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: menu}"></aside>
+<div class="main-side">
+<header th:replace="~{fragments/layout :: barra}"></header>
+<main class="content">
+<div class="kicker"><span class="gold-line"></span> RECEPCIÓN / ACTUALIZACIÓN DE CONTACTO</div>
+<div class="page-heading">
+  <div>
+    <h1>Actualizar datos de contacto</h1>
+    <p>Solo se permite corregir teléfono y correo electrónico. Los datos de identidad y estado son administrados exclusivamente por Dirección.</p>
+  </div>
+  <div class="page-action">
+    <a class="btn-outline" th:href="@{/socios}">← Volver a socios</a>
+  </div>
+</div>
+
+<div class="detail-card">
+  <h3 th:text="${socio.nombreCompleto}">Socio</h3>
+  <div class="detail-meta">
+    <span><strong>Documento:</strong> <span th:text="${socio.tipoDocumento + ' ' + socio.numeroDocumento}">CC</span></span>
+    <span><strong>Estado:</strong> <span th:text="${socio.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span></span>
+    <span><strong>Registro:</strong> <span th:text="${socio.fechaRegistro}">2026</span></span>
+  </div>
+</div>
+
+<section class="panel evo-panel">
+  <form th:action="@{/socios/contacto/actualizar}" th:object="${form}" method="post" class="form-body" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <input type="hidden" name="id" th:value="${socio.id}"/>
+    <div class="form-grid">
+      <div class="field">
+        <label for="telefono">Teléfono de contacto</label>
+        <input class="prime-input" type="text" id="telefono" th:field="*{telefono}" placeholder="Ej. 3001234567"/>
+        <small class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Inválido</small>
+      </div>
+      <div class="field">
+        <label for="correo">Correo electrónico</label>
+        <input class="prime-input" type="email" id="correo" th:field="*{correo}" placeholder="socio@correo.com"/>
+        <small class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Inválido</small>
+      </div>
+    </div>
+    <div class="form-footer">
+      <a class="btn-outline" th:href="@{/socios}">Cancelar</a>
+      <button class="btn-gold" type="submit">Guardar contacto <span>↗</span></button>
+    </div>
+  </form>
+</section>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</main></div></div>
+<script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
+</body></html>

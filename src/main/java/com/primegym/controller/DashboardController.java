@@ -55,6 +55,10 @@ public class DashboardController {
         if (u.getRol() == Rol.ADMINISTRADOR) {
             cargarEstadisticasAdmin(normalizarPeriodo(periodoParam), hoy, model);
         }
+        // Panel operativo diario exclusivo para RECEPCIONISTA (sin finanzas globales ni administracion).
+        if (u.getRol() == Rol.RECEPCIONISTA) {
+            cargarOperacionRecepcion(hoy, model);
+        }
         if (u.getRol() == Rol.ENTRENADOR && u.getEntrenador() != null) {
             model.addAttribute("totalRutinas", rutinas.findByEntrenadorIdOrderByFechaCreacionDesc(u.getEntrenador().getId()).size());
         }
@@ -62,6 +66,18 @@ public class DashboardController {
             model.addAttribute("miMembresia", membresias.findBySocioIdOrderByFechaInicioDesc(u.getSocio().getId()).stream().findFirst().orElse(null));
         }
         return "dashboard";
+    }
+
+    private void cargarOperacionRecepcion(LocalDate hoy, Model model) {
+        model.addAttribute("recFechaHoy", hoy);
+        model.addAttribute("recSociosActivos", socios.countByActivoTrue());
+        model.addAttribute("recSociosHoy", socios.countByFechaRegistroBetween(hoy, hoy));
+        model.addAttribute("recVigentes", membresias.countByEstadoAndFechaInicioLessThanEqualAndFechaVencimientoGreaterThanEqual("ACTIVA", hoy, hoy));
+        model.addAttribute("recPorVencer7Dias", membresias.countByEstadoAndFechaVencimientoBetween("ACTIVA", hoy, hoy.plusDays(7)));
+        model.addAttribute("recVencidas", membresias.countByEstadoAndFechaVencimientoBefore("ACTIVA", hoy));
+        model.addAttribute("recAsistenciasHoy", asistencias.countByFecha(hoy));
+        model.addAttribute("recPagosHoyCantidad", pagos.countByFechaPagoBetween(hoy, hoy));
+        model.addAttribute("recPagosHoyMonto", pagos.sumarImporteEntre(hoy, hoy));
     }
 
     private void cargarEstadisticasAdmin(String periodo, LocalDate hoy, Model model) {

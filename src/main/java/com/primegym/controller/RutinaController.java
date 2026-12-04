@@ -90,7 +90,7 @@ public class RutinaController {
         r.setEntrenador(e);
         r.setNombre(f.getNombre());
         r.setDescripcion(f.getDescripcion());
-        r.setFechaCreacion(LocalDate.now());
+        r.setFechaCreacion(LocalDate.now(java.time.ZoneId.of("America/Bogota")));
         r.setActivo(true);
         rutinas.save(r);
         flash.addFlashAttribute("ok", "Rutina creada. Añade ejercicios desde la biblioteca o personalizados.");
@@ -116,6 +116,8 @@ public class RutinaController {
         if (cat != null && nombre.isEmpty()) nombre = cat.getNombre();
         if (nombre.isEmpty()) {
             result.rejectValue("nombreEjercicio", "requerido", "Selecciona un ejercicio de la biblioteca o escribe su nombre.");
+        } else if (ejercicios.existsByRutinaIdAndNombreEjercicioIgnoreCase(r.getId(), nombre)) {
+            result.rejectValue("nombreEjercicio", "duplicado", "Ese ejercicio ya está incluido en esta rutina.");
         }
         if (result.hasErrors()) {
             m.addAttribute("rutina", r);

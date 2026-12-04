@@ -286,27 +286,36 @@ public class BootstrapConfig {
     }
 
     private void asegurarCatalogoBase(EjercicioCatalogoRepository catalogo) {
-        registrarCatalogo(catalogo, "Sentadilla", "Piernas y glúteos", "/img/rutina_sentadilla.jpg", null,
+        registrarCatalogo(catalogo, "Sentadilla", "Piernas y glúteos", "/img/rutina_sentadilla.jpg", "/video/sentadilla.mp4",
             "Coloca los pies al ancho de los hombros, activa el abdomen, desciende llevando la cadera atrás manteniendo la espalda neutra y empuja con los talones al subir.", 90);
-        registrarCatalogo(catalogo, "Press de banca con mancuernas", "Pecho y tríceps", "/img/rutina_press_mancuernas.webp", null,
+        registrarCatalogo(catalogo, "Press de banca con mancuernas", "Pecho y tríceps", "/img/rutina_press_mancuernas.webp", "/video/press_mancuernas.mp4",
             "Apoya escápulas y pies con firmeza, desciende las mancuernas controladamente a la altura del pecho con codos a 45° y empuja arriba sin bloquear bruscamente.", 75);
-        registrarCatalogo(catalogo, "Peso muerto", "Espalda baja e isquiotibiales", "/img/rutina_peso_muerto.jpg", null,
+        registrarCatalogo(catalogo, "Peso muerto", "Espalda baja e isquiotibiales", "/img/rutina_peso_muerto.jpg", "/video/peso_muerto.mp4",
             "Mantén la barra pegada a las tibias, espalda recta y pecho alto; extiende cadera y rodillas simultáneamente empujando el suelo y controla el descenso.", 120);
-        registrarCatalogo(catalogo, "Remo sentado", "Espalda media y bíceps", "/img/rutina_remo_sentado.jpg", null,
+        registrarCatalogo(catalogo, "Remo sentado", "Espalda media y bíceps", "/img/rutina_remo_sentado.jpg", "/video/remo_sentado.mp4",
             "Con el torso erguido y el core firme, lleva el agarre hacia el abdomen juntando las escápulas al final del recorrido y regresa de forma controlada.", 60);
-        registrarCatalogo(catalogo, "Jalón al pecho", "Dorsales y espalda alta", "/img/rutina_jalon_pecho.webp", null,
+        registrarCatalogo(catalogo, "Jalón al pecho", "Dorsales y espalda alta", "/img/rutina_jalon_pecho.webp", "/video/jalon_pecho.mp4",
             "Toma la barra ligeramente más abierta que los hombros, inclina levemente el torso y tracciona la barra hacia la parte superior del pecho bajando los codos.", 60);
-        registrarCatalogo(catalogo, "Plancha abdominal", "Core y abdomen", "/img/rutina_plancha.webp", null,
+        registrarCatalogo(catalogo, "Plancha abdominal", "Core y abdomen", "/img/rutina_plancha.webp", "/video/plancha.mp4",
             "Apoya antebrazos debajo de los hombros, alinea cabeza, espalda y talones, contrae glúteos y abdomen evitando que la zona lumbar se arquee.", 45);
-        registrarCatalogo(catalogo, "Curl de bíceps", "Bíceps y antebrazos", "/img/rutina_curl_biceps.jpg", null,
+        registrarCatalogo(catalogo, "Curl de bíceps", "Bíceps y antebrazos", "/img/rutina_curl_biceps.jpg", "/video/curl_biceps.mp4",
             "Mantén los codos pegados al costado del torso, flexiona los brazos elevando las mancuernas sin balancear la espalda y desciende lentamente.", 45);
-        registrarCatalogo(catalogo, "Caminadora", "Cardiovascular", "/img/rutina_caminadora.webp", null,
+        registrarCatalogo(catalogo, "Caminadora", "Cardiovascular", "/img/rutina_caminadora.webp", "/video/caminadora.mp4",
             "Mantén postura erguida, mirada al frente y zancada constante; ajusta velocidad e inclinación según la intensidad indicada por tu entrenador.", 30);
     }
 
     private void registrarCatalogo(EjercicioCatalogoRepository repo, String nombre, String grupo,
         String imagenUrl, String videoUrl, String instrucciones, int descanso) {
-        if (repo.findByNombreIgnoreCase(nombre).isPresent()) return;
+        var existente = repo.findByNombreIgnoreCase(nombre);
+        if (existente.isPresent()) {
+            EjercicioCatalogo c = existente.get();
+            // Completa video_url solo si estaba vacio; nunca sobrescribe rutas personalizadas.
+            if ((c.getVideoUrl() == null || c.getVideoUrl().isBlank()) && videoUrl != null) {
+                c.setVideoUrl(videoUrl);
+                repo.save(c);
+            }
+            return;
+        }
         EjercicioCatalogo c = new EjercicioCatalogo();
         c.setNombre(nombre);
         c.setGrupoMuscular(grupo);

@@ -23,4 +23,10 @@ public interface SocioRepository extends JpaRepository<Socio, Long> {
         + "select 1 from Membresia m where m.socio.id = s.id and m.estado = 'ACTIVA' "
         + "and m.fechaInicio <= :hoy and m.fechaVencimiento >= :hoy)")
     long countSociosActivosSinMembresiaVigente(@Param("hoy") LocalDate hoy);
+
+    @Query("select s from Socio s where lower(s.nombres) like lower(concat('%', :q, '%')) "
+        + "or lower(s.apellidos) like lower(concat('%', :q, '%')) "
+        + "or lower(s.numeroDocumento) like lower(concat('%', :q, '%')) "
+        + "order by s.apellidos asc, s.nombres asc")
+    List<Socio> buscarPorTexto(@Param("q") String q);
 }

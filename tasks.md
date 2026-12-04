@@ -71,3 +71,17 @@
 - [x] **CR-02.3 — Indicadores y alertas administrativas (`templates/dashboard.html`)**: separación explícita entre usuarios del sistema (por rol) y socios del gimnasio (activos/inactivos/nuevos del mes), membresías vigentes/vencidas, entrenadores, asistencias, pagos del mes y alertas reales (por vencer en 7 días, vencidas, socios sin membresía vigente, planes inactivos).
 - [x] **CR-02.4 — Seis gráficas Chart.js exclusivas para `ADMINISTRADOR`**: crecimiento mensual de socios, estado de membresías, usuarios por rol, asistencias, pagos registrados por mes (COP) y planes más contratados.
 - [x] **CR-02.5 — Pruebas unitarias (`DashboardEstadisticasTest.java`)**: normalización de períodos, cálculo de rangos de fecha y cobertura de series mensuales.
+
+
+---
+
+## Solicitud de Cambio CR-03: Operación de Recepción, Renovaciones, Videos MP4 y Validación Integral
+
+> *Nota SDD:* Mantiene intactos los 21 requisitos funcionales originales (RF01–RF21). La ampliación de permiso de edición exclusiva de datos de contacto (`telefono`, `correo`) para `RECEPCIONISTA` queda documentada aquí como cambio SDD pendiente de aprobación docente formal.
+
+- [x] **CR-03.1 — Panel operativo diario de `RECEPCIONISTA` (`DashboardController`, `dashboard.html`)**: 8 indicadores diarios reales desde JPA (socios activos, altas de hoy, membresías vigentes, por vencer en 7 días, vencidas, asistencias hoy, pagos hoy y monto del día), separado del dashboard gerencial del administrador.
+- [x] **CR-03.2 — Gestión mejorada de socios en recepción (`SocioController`, `SocioContactoForm`, `socios/list.html`, `socios/contacto.html`, `SecurityConfig`)**: buscador por nombre/apellido/documento, estado de membresía, accesos rápidos a pagos/asistencias y formulario restringido exclusivamente a teléfono y correo (`/socios/contacto/**`), bloqueando `/socios/editar/**` y `/socios/desactivar/**` para recepción.
+- [x] **CR-03.3 — Renovación de membresías sin sobrescribir historial (`MembresiaController`, `MembresiaRepository`, `membresias/renovar.html`)**: cálculo inclusivo en `America/Bogota`, validación anti-solapamiento de períodos activos (`existsSolapamientoActivo`) y creación de nuevo registro histórico.
+- [x] **CR-03.4 — Pagos y asistencias mejorados (`PagoController`, `pagos/list.html`, `pagos/comprobante.html`, `AsistenciaController`, `asistencias/list.html`)**: filtro por socio y rango de fechas en pagos, comprobante imprimible desde vista MVC (`GET /pagos/comprobante/{id}`) y acceso directo **Solo hoy** en asistencias.
+- [x] **CR-03.5 — Integración de 8 videos MP4 ilustrativos (`static/video/*.mp4`, `supabase/05_actualizacion_url_videos.sql`, `BootstrapConfig`, `rutinas/list.html`, `layout.html`)**: copia de los 8 MP4 y posters, script SQL no destructivo, aviso pedagógico en modal Bootstrap 5 y reproducción para entrenador y socio.
+- [x] **CR-03.6 — Endurecimiento de validaciones y pruebas de seguridad (`EvolucionController`, `RutinaController`, `Membresia`, `RecepcionistaSecurityMockMvcTest`)**: verificación estricta de pertenencia del ejercicio a la rutina asignada del socio, prevención de ejercicios duplicados en la misma rutina, zona horaria `America/Bogota` unificada y pruebas MockMvc + Spring Security para `RECEPCIONISTA` (GET, POST, 403 y CSRF).

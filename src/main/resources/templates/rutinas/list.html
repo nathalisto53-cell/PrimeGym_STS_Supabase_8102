@@ -75,6 +75,12 @@
         <div class="exercise-pills">
           <span>Descanso sugerido: <strong th:text="${c.descansoSugeridoSegundos + 's'}">60s</strong></span>
         </div>
+        <div class="exercise-card-actions" th:if="${c.videoUrl != null and !#strings.isEmpty(c.videoUrl)}">
+          <button type="button" class="btn-gold btn-sm-prime btn-ver-video"
+                  th:attr="data-video-url=@{${c.videoUrl}},data-video-titulo=${c.nombre},data-video-grupo=${c.grupoMuscular}">
+            ▶ Ver video
+          </button>
+        </div>
       </div>
     </article>
   </div>
@@ -82,5 +88,6 @@
 
 <footer th:replace="~{fragments/layout :: pie}"></footer>
 </main></div></div>
+<div th:replace="~{fragments/layout :: modalVideo}"></div>
 <script th:src="@{/js/primegym.js}" src="/js/primegym.js"></script>
 </body></html>
