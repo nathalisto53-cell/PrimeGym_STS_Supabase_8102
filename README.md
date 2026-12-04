@@ -18,6 +18,9 @@ Java 21 · Spring Boot 3.5 · Spring MVC · Thymeleaf · Bootstrap 5 · Spring D
 ### Panel del socio — Mis rutinas multimedia
 ![Mis rutinas PrimeGym](docs/capturas/04-mis-rutinas.jpg)
 
+## Estructura de la base de datos (Modelo Entidad-Relación)
+![Estructura de la Base de Datos PrimeGym](docs/capturas/05-estructura-bd.jpg)
+
 ## 1. Preparar la base de datos (una sola vez)
 En Supabase > SQL Editor del proyecto PrimeGym:
 1. Ejecuta `supabase/01_esquema.sql` (crea el esquema privado `primegym` con las 10 tablas).
